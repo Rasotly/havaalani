@@ -563,6 +563,30 @@ main {
     line-height: 1.6;
 }
 
+/* Tıklanabilir Hizmet Kartı (Otopark & Ulaşım) */
+.tiklanabilir-kart {
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+}
+
+.tiklanabilir-kart:focus-visible {
+    outline: 2px solid var(--renk-turuncu);
+    outline-offset: 2px;
+}
+
+.kart-detay-link {
+    display: inline-block;
+    margin-top: 14px;
+    color: var(--renk-turuncu);
+    font-size: 13.5px;
+    font-weight: 700;
+}
+
+.tiklanabilir-kart:hover .kart-detay-link {
+    text-decoration: underline;
+}
+
 /* =====================================================================
    5. ALT BİLGİ (FOOTER)
    ===================================================================== */
@@ -820,6 +844,111 @@ main {
 }
 
 /* =====================================================================
+   6.5 ULAŞIM BİLGİ MODALI (KIBHAS & TAKSİ TRANSFER)
+   ===================================================================== */
+.modal-kutu-genis {
+    max-width: 540px;
+}
+
+.ulasim-icerik {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.ulasim-aciklama {
+    font-size: 14.5px;
+    color: var(--renk-yazi-soluk);
+    line-height: 1.6;
+}
+
+.ulasim-aciklama strong {
+    color: var(--renk-lacivert);
+}
+
+.ulasim-bilgi-izgara {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.ulasim-bilgi-kutu {
+    background-color: var(--renk-zemin);
+    border: 1px solid var(--renk-kenarlik);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ulasim-bilgi-kutu.vurgu-turuncu {
+    background-color: #FFF7F0;
+    border-color: rgba(232, 119, 34, 0.35);
+}
+
+.ulasim-etiket {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--renk-yazi-soluk);
+}
+
+.ulasim-deger {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--renk-turuncu);
+}
+
+.ulasim-deger-kucuk {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--renk-lacivert);
+}
+
+.ulasim-liste-kutu {
+    background-color: var(--renk-zemin);
+    border: 1px solid var(--renk-kenarlik);
+    border-radius: 10px;
+    padding: 14px 16px;
+}
+
+.ulasim-liste-kutu h4 {
+    color: var(--renk-lacivert);
+    font-size: 14.5px;
+    margin-bottom: 10px;
+}
+
+.ulasim-liste {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 13.5px;
+    color: var(--renk-yazi);
+}
+
+.ulasim-not-kutu {
+    background-color: #EEF3FB;
+    border-left: 4px solid var(--renk-lacivert);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--renk-yazi);
+}
+
+.ulasim-not-kutu strong {
+    display: block;
+    color: var(--renk-lacivert);
+    margin-bottom: 4px;
+}
+
+.ulasim-link-buton {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+}
+
+/* =====================================================================
    7. MOBİL VE TABLET UYUMLULUK (RESPONSIVE TASARIM)
    ===================================================================== */
 
@@ -860,6 +989,10 @@ main {
 
     .modal-kutu {
         padding: 20px;
+    }
+
+    .ulasim-bilgi-izgara {
+        grid-template-columns: 1fr;
     }
 
     .menu-linkleri a {

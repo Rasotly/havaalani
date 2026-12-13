@@ -602,4 +602,84 @@ document.addEventListener("DOMContentLoaded", () => {
     // Sayfa açıldığında demo hesabı hazırla ve mevcut oturumu kontrol et
     demoHesapHazirla();
     navbarOturumGuncelle();
+
+    // =================================================================
+    // HAVALİMANI HİZMET KARTLARI BİLGİ MODALLARI (4 KART ORTAK YÖNETİM)
+    // =================================================================
+
+    // Bir hizmet kartını kendi sekmeli bilgi modalına bağlayan ortak fonksiyon
+    function hizmetModaliBagla(kartId, modalId) {
+        const kart = document.getElementById(kartId);
+        const modal = document.getElementById(modalId);
+        if (!kart || !modal) return;
+
+        const kapatButonu = modal.querySelector(".modal-kapat");
+        const sekmeButonlari = modal.querySelectorAll(".hizmet-sekme-buton");
+        const paneller = modal.querySelectorAll(".hizmet-panel");
+
+        // Modal içindeki sekmeler arasında geçiş yapar
+        function sekmeSec(hedefPanelId) {
+            sekmeButonlari.forEach((buton) => {
+                const seciliMi = buton.dataset.hedefPanel === hedefPanelId;
+                buton.classList.toggle("aktif", seciliMi);
+                buton.setAttribute("aria-selected", seciliMi ? "true" : "false");
+            });
+
+            paneller.forEach((panel) => {
+                panel.classList.toggle("gizli", panel.id !== hedefPanelId);
+            });
+        }
+
+        // Modalı ilk sekme aktif olacak şekilde açar
+        function modalAc() {
+            if (sekmeButonlari.length > 0) {
+                sekmeSec(sekmeButonlari[0].dataset.hedefPanel);
+            }
+            modal.classList.remove("gizli");
+        }
+
+        // Modalı kapatır
+        function modalKapat() {
+            modal.classList.add("gizli");
+        }
+
+        // Karta tıklayınca veya klavyeden Enter/Space basınca aç
+        kart.addEventListener("click", modalAc);
+        kart.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                modalAc();
+            }
+        });
+
+        // Kapatma (X) butonu, karartılmış dış alan ve ESC tuşuyla kapat
+        if (kapatButonu) {
+            kapatButonu.addEventListener("click", modalKapat);
+        }
+
+        modal.addEventListener("click", (event) => {
+            if (event.target === modal) {
+                modalKapat();
+            }
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && !modal.classList.contains("gizli")) {
+                modalKapat();
+            }
+        });
+
+        // Sekme butonlarına tıklama olayını bağla
+        sekmeButonlari.forEach((buton) => {
+            buton.addEventListener("click", () => {
+                sekmeSec(buton.dataset.hedefPanel);
+            });
+        });
+    }
+
+    // 4 hizmet kartının tamamını ilgili bilgi modallarına bağla
+    hizmetModaliBagla("ulasim", "ulasim-modal");
+    hizmetModaliBagla("yeme-icme-kart", "yeme-icme-modal");
+    hizmetModaliBagla("yolcu-hizmetleri-kart", "yolcu-hizmetleri-modal");
+    hizmetModaliBagla("iletisim-danisma-kart", "iletisim-danisma-modal");
 });

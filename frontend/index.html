@@ -176,8 +176,14 @@
                 </div>
 
                 <div class="hizmet-kart-izgara">
-                    <!-- Kart 1: Otopark & Ulaşım -->
-                    <article class="hizmet-karti" id="ulasim">
+                    <!-- Kart 1: Otopark & Ulaşım (Tıklanabilir -> Taksi ve KIBHAS Bilgi Modalı) -->
+                    <article
+                        class="hizmet-karti tiklanabilir-kart"
+                        id="ulasim"
+                        role="button"
+                        tabindex="0"
+                        aria-label="Otopark, Taksi ve KIBHAS Ulaşım Detaylarını Aç"
+                    >
                         <div class="hizmet-ikon" aria-hidden="true">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <rect x="3" y="11" width="18" height="7" rx="2"/>
@@ -187,11 +193,18 @@
                             </svg>
                         </div>
                         <h3>Otopark &amp; Ulaşım</h3>
-                        <p>Terminal önü kapalı otopark, 7/24 taksi hizmeti ve şehir merkezlerine düzenli havalimanı servisleriyle kolay ulaşım sağlayın.</p>
+                        <p>Terminal önü kapalı otopark, 7/24 taksi / otel transferi ve KIBHAS şehir servisleriyle kolay ulaşım sağlayın.</p>
+                        <span class="kart-detay-link">KIBHAS &amp; Taksi Bilgileri &rarr;</span>
                     </article>
 
-                    <!-- Kart 2: Yeme & İçme -->
-                    <article class="hizmet-karti">
+                    <!-- Kart 2: Yeme & İçme (Tıklanabilir -> Kafe, Restoran & Duty Free Modalı) -->
+                    <article
+                        class="hizmet-karti tiklanabilir-kart"
+                        id="yeme-icme-kart"
+                        role="button"
+                        tabindex="0"
+                        aria-label="Yeme, İçme ve Duty Free Detaylarını Aç"
+                    >
                         <div class="hizmet-ikon" aria-hidden="true">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
@@ -202,11 +215,18 @@
                             </svg>
                         </div>
                         <h3>Yeme &amp; İçme</h3>
-                        <p>Uçuş öncesinde dinlenebileceğiniz kafe, restoran ve hızlı servis noktaları terminal genelinde gün boyu hizmet vermektedir.</p>
+                        <p>Terminal önü ve pasaport sonrası kafe, restoranlar ile Kaner Duty Free mağazalarını keşfedin.</p>
+                        <span class="kart-detay-link">Kafe, Restoran &amp; Duty Free &rarr;</span>
                     </article>
 
-                    <!-- Kart 3: Yolcu Hizmetleri -->
-                    <article class="hizmet-karti">
+                    <!-- Kart 3: Yolcu Hizmetleri (Tıklanabilir -> VIP, Wi-Fi & Kayıp Eşya Modalı) -->
+                    <article
+                        class="hizmet-karti tiklanabilir-kart"
+                        id="yolcu-hizmetleri-kart"
+                        role="button"
+                        tabindex="0"
+                        aria-label="Yolcu Hizmetleri ve Kayıp Eşya Detaylarını Aç"
+                    >
                         <div class="hizmet-ikon" aria-hidden="true">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <rect x="4" y="7" width="16" height="13" rx="2"/>
@@ -216,18 +236,26 @@
                             </svg>
                         </div>
                         <h3>Yolcu Hizmetleri</h3>
-                        <p>Ücretsiz Wi-Fi, kayıp eşya birimi, özel gereksinimli yolcu desteği ve VIP dinlenme salonu imkanlarından yararlanabilirsiniz.</p>
+                        <p>VIP/Lounge salonları, kablosuz Wi-Fi, 24 saat ilk yardım, bagaj sarma ve kayıp eşya birimi bilgileri.</p>
+                        <span class="kart-detay-link">Yolcu Rehberi &amp; Kayıp Eşya &rarr;</span>
                     </article>
 
-                    <!-- Kart 4: İletişim & Danışma -->
-                    <article class="hizmet-karti">
+                    <!-- Kart 4: İletişim & Danışma (Tıklanabilir -> Telefonlar & Havayolu Ofisleri Modalı) -->
+                    <article
+                        class="hizmet-karti tiklanabilir-kart"
+                        id="iletisim-danisma-kart"
+                        role="button"
+                        tabindex="0"
+                        aria-label="İletişim, Danışma ve Havayolu Ofisleri Detaylarını Aç"
+                    >
                         <div class="hizmet-ikon" aria-hidden="true">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
                             </svg>
                         </div>
                         <h3>İletişim &amp; Danışma</h3>
-                        <p>Uçuşlarınız veya terminal olanakları hakkında her türlü sorunuz için 7/24 danışma masamız ve çağrı merkezimiz yanınızdadır.</p>
+                        <p>7/24 havalimanı danışma hattı, acil numaralar, kayıp eşya birimi ve havayolu ofis iletişimleri.</p>
+                        <span class="kart-detay-link">Telefonlar &amp; Birimler &rarr;</span>
                     </article>
                 </div>
             </div>
@@ -262,9 +290,9 @@
             <!-- Sağ Sütun: İletişim Bilgileri -->
             <div class="footer-sutun">
                 <h4>İletişim</h4>
-                <p>Lefkoşa / Kuzey Kıbrıs</p>
-                <p>Çağrı Merkezi: +90 (392) 600 50 00</p>
-                <p>E-posta: info@ercanhavalimani.ornek</p>
+                <p>Ercan Havalimanı, 99100 Lefkoşa / KKTC</p>
+                <p>Danışma: +90 (392) 600 50 00</p>
+                <p>E-posta: info@ttairport.aero</p>
             </div>
         </div>
 
@@ -414,6 +442,323 @@
                     Kayıt Ol
                 </button>
             </form>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         7. ULAŞIM BİLGİ MODALI (KIBHAS SERVİSİ & TAKSİ TRANSFER)
+         ========================================================= -->
+    <div class="modal-arkaplan gizli" id="ulasim-modal" role="dialog" aria-modal="true" aria-labelledby="ulasim-modal-baslik">
+        <div class="modal-kutu modal-kutu-genis">
+            <!-- Modal Üst Satırı -->
+            <div class="modal-ust">
+                <h2 class="modal-baslik" id="ulasim-modal-baslik">Ercan Havalimanı Ulaşım Rehberi</h2>
+                <button type="button" class="modal-kapat" id="ulasim-modal-kapat" aria-label="Pencereyi Kapat">
+                    &times;
+                </button>
+            </div>
+
+            <!-- KIBHAS ve Taksi Transfer Sekmeleri -->
+            <div class="sekme-grubu modal-sekmeler" role="tablist" aria-label="Ulaşım Seçenekleri">
+                <button
+                    type="button"
+                    class="sekme-buton hizmet-sekme-buton aktif"
+                    data-hedef-panel="ulasim-panel-kibhas"
+                    role="tab"
+                    aria-selected="true"
+                >
+                    KIBHAS Servisi
+                </button>
+                <button
+                    type="button"
+                    class="sekme-buton hizmet-sekme-buton"
+                    data-hedef-panel="ulasim-panel-taksi"
+                    role="tab"
+                    aria-selected="false"
+                >
+                    Taksi &amp; Otel Transfer
+                </button>
+            </div>
+
+            <!-- Sekme 1: KIBHAS Havalimanı Servisi -->
+            <div class="ulasim-icerik hizmet-panel" id="ulasim-panel-kibhas">
+                <p class="ulasim-aciklama">
+                    <strong>KIBHAS (Kıbrıs Havaalanı Servisleri)</strong> ile Ercan Havalimanı terminal çıkışından KKTC'nin tüm ana şehir merkezlerine düzenli ve ekonomik otobüs seferleriyle ulaşabilirsiniz.
+                </p>
+
+                <!-- Bilet Fiyatı ve Özet Bilgiler -->
+                <div class="ulasim-bilgi-izgara">
+                    <div class="ulasim-bilgi-kutu vurgu-turuncu">
+                        <span class="ulasim-etiket">Tek Yön Bilet Ücreti</span>
+                        <strong class="ulasim-deger">600 TL</strong>
+                    </div>
+                    <div class="ulasim-bilgi-kutu">
+                        <span class="ulasim-etiket">Kalkış Noktası</span>
+                        <strong class="ulasim-deger-kucuk">Gelen Yolcu Çıkış Kapısı</strong>
+                    </div>
+                </div>
+
+                <div class="ulasim-liste-kutu">
+                    <h4>Başlıca KIBHAS Güzergahları</h4>
+                    <ul class="ulasim-liste">
+                        <li><strong>Lefkoşa:</strong> Yaklaşık 25-30 dk (Otogar &amp; Şehir Merkezi)</li>
+                        <li><strong>Girne:</strong> Yaklaşık 45-50 dk (Girne Merkez &amp; Liman)</li>
+                        <li><strong>Gazimağusa:</strong> Yaklaşık 50-60 dk (DAÜ &amp; Merkez)</li>
+                        <li><strong>Güzelyurt &amp; Lefke:</strong> Düzenli aktarmalı / direkt seferler</li>
+                    </ul>
+                </div>
+
+                <a
+                    href="https://kibhas.org"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="auth-gonder-buton buton-turuncu ulasim-link-buton"
+                >
+                    KIBHAS Resmi Sitesi &amp; Sefer Saatleri (kibhas.org) &nearr;
+                </a>
+            </div>
+
+            <!-- Sekme 2: Taksi & Otel Transfer -->
+            <div class="ulasim-icerik hizmet-panel gizli" id="ulasim-panel-taksi">
+                <p class="ulasim-aciklama">
+                    Kıbrıs tatiliniz veya iş seyahatiniz için <strong>Ercan Havalimanı 7/24 Taksi ve Otel Transfer</strong> hizmetiyle terminal kapısından doğrudan kalacağınız otele veya adrese konforlu ulaşım sağlayabilirsiniz.
+                </p>
+
+                <div class="ulasim-liste-kutu">
+                    <h4>Taksi &amp; Transfer Hizmet Özellikleri</h4>
+                    <ul class="ulasim-liste">
+                        <li><strong>7/24 Kesintisiz Hizmet:</strong> Gece ve gündüz tüm uçuş iniş saatlerinde terminal önünde hazır araçlar.</li>
+                        <li><strong>Özel Otel Transferi:</strong> Önceden rezervasyon ile havalimanında şoför karşılama ve doğrudan adrese ulaşım.</li>
+                        <li><strong>Taksi Danışma Hattı:</strong> +90 (392) 600 50 00</li>
+                    </ul>
+                </div>
+
+                <!-- KKTC Seyahat Hatırlatma Notu -->
+                <div class="ulasim-not-kutu">
+                    <strong>KKTC'ye Seyahatinizden Önce Bilginiz Olsun:</strong>
+                    <p>
+                        Giriş için yeni tip çipli T.C. kimlik kartı (tüm yaşlar için fotoğraflı) veya pasaport gereklidir; ehliyet geçersizdir. Telefonunuzu kullanabilmek için gelmeden önce GSM operatörünüzden Roaming / KKTC paketinizi açtırmayı unutmayın.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         8. YEME & İÇME VE DUTY FREE MODALI
+         ========================================================= -->
+    <div class="modal-arkaplan gizli" id="yeme-icme-modal" role="dialog" aria-modal="true" aria-labelledby="yeme-modal-baslik">
+        <div class="modal-kutu modal-kutu-genis">
+            <div class="modal-ust">
+                <h2 class="modal-baslik" id="yeme-modal-baslik">Yeme &amp; İçme ve Duty Free</h2>
+                <button type="button" class="modal-kapat" aria-label="Pencereyi Kapat">&times;</button>
+            </div>
+
+            <div class="sekme-grubu modal-sekmeler" role="tablist" aria-label="Yeme İçme Bölümleri">
+                <button
+                    type="button"
+                    class="sekme-buton hizmet-sekme-buton aktif"
+                    data-hedef-panel="yeme-panel-kafe"
+                    role="tab"
+                    aria-selected="true"
+                >
+                    Kafe &amp; Restoranlar
+                </button>
+                <button
+                    type="button"
+                    class="sekme-buton hizmet-sekme-buton"
+                    data-hedef-panel="yeme-panel-dutyfree"
+                    role="tab"
+                    aria-selected="false"
+                >
+                    Duty Free Mağazaları
+                </button>
+            </div>
+
+            <!-- Sekme 1: Kafe & Restoranlar -->
+            <div class="ulasim-icerik hizmet-panel" id="yeme-panel-kafe">
+                <p class="ulasim-aciklama">
+                    Ercan Havalimanı'nda hem Kıbrıs'a özgü yerel lezzetleri hem de uluslararası kafe ve fast-food markalarını terminalin farklı bölümlerinde bulabilirsiniz.
+                </p>
+
+                <div class="ulasim-liste-kutu">
+                    <h4>Terminal İçi Yeme-İçme Noktaları</h4>
+                    <ul class="ulasim-liste">
+                        <li><strong>Terminal Önü:</strong> Cafe Wings, Gelincik Cafe</li>
+                        <li><strong>Giden Yolcu Holü:</strong> Simit Sarayı, Kıbrıs'ın Tadı (yerel ürünler)</li>
+                        <li><strong>Pasaport Kontrol Sonrası:</strong> Burger City / Burger King, Gloria Jean's Coffees, Rioverde Coffee, Seval Cafe, Efes Bar</li>
+                    </ul>
+                </div>
+
+                <div class="ulasim-not-kutu">
+                    <strong>Çalışma Saatleri:</strong>
+                    <p>Terminal genelindeki ana kafe ve restoranlar uçuş saatlerine paralel olarak 7/24 hizmet vermektedir.</p>
+                </div>
+            </div>
+
+            <!-- Sekme 2: Duty Free -->
+            <div class="ulasim-icerik hizmet-panel gizli" id="yeme-panel-dutyfree">
+                <p class="ulasim-aciklama">
+                    Ercan Havalimanı gümrüksüz satış mağazaları <strong>Kaner Duty Free</strong> tarafından işletilmekte olup geliş ve gidiş yolcularına geniş ürün yelpazesi sunmaktadır.
+                </p>
+
+                <div class="ulasim-liste-kutu">
+                    <h4>Mağaza Konumları</h4>
+                    <ul class="ulasim-liste">
+                        <li><strong>Giden Yolcu (Pasaport Sonrası):</strong> Kaner Duty Free ve Last Minute Duty Free (parfüm, kozmetik, çikolata, elektronik, seyahat aksesuarları).</li>
+                        <li><strong>Gelen Yolcu Holü:</strong> Bagaj alım ve pasaport kontrolü sonrasında Kaner Duty Free ve Airport Market.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         9. YOLCU HİZMETLERİ VE KAYIP EŞYA MODALI
+         ========================================================= -->
+    <div class="modal-arkaplan gizli" id="yolcu-hizmetleri-modal" role="dialog" aria-modal="true" aria-labelledby="yolcu-modal-baslik">
+        <div class="modal-kutu modal-kutu-genis">
+            <div class="modal-ust">
+                <h2 class="modal-baslik" id="yolcu-modal-baslik">Yolcu Rehberi &amp; Hizmetler</h2>
+                <button type="button" class="modal-kapat" aria-label="Pencereyi Kapat">&times;</button>
+            </div>
+
+            <div class="sekme-grubu modal-sekmeler" role="tablist" aria-label="Yolcu Hizmetleri Bölümleri">
+                <button
+                    type="button"
+                    class="sekme-buton hizmet-sekme-buton aktif"
+                    data-hedef-panel="yolcu-panel-genel"
+                    role="tab"
+                    aria-selected="true"
+                >
+                    Terminal Hizmetleri
+                </button>
+                <button
+                    type="button"
+                    class="sekme-buton hizmet-sekme-buton"
+                    data-hedef-panel="yolcu-panel-bagaj"
+                    role="tab"
+                    aria-selected="false"
+                >
+                    Bagaj &amp; Kayıp Eşya
+                </button>
+            </div>
+
+            <!-- Sekme 1: Terminal Hizmetleri -->
+            <div class="ulasim-icerik hizmet-panel" id="yolcu-panel-genel">
+                <p class="ulasim-aciklama">
+                    Ercan Havalimanı terminalinde yolculuğunuzu konforlu ve güvenli kılan tüm temel yolcu olanakları gün boyu sunulmaktadır.
+                </p>
+
+                <div class="ulasim-liste-kutu">
+                    <h4>Sunulan Temel Hizmetler</h4>
+                    <ul class="ulasim-liste">
+                        <li><strong>VIP &amp; Özel Yolcu Salonları (Lounge):</strong> Uçuş öncesi dinlenme alanları ve protokol VIP terminali.</li>
+                        <li><strong>Kablosuz İnternet (Wi-Fi):</strong> Terminal genelinde yüksek hızlı kablosuz internet erişimi.</li>
+                        <li><strong>24 Saat İlk Yardım:</strong> Acil sağlık durumları için kesintisiz hizmet veren sağlık noktası.</li>
+                        <li><strong>Özel Gereksinimli Yolcular:</strong> Yaşlı, hasta ve engelli yolcular için tekerlekli sandalye ve refakatçi desteği.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Sekme 2: Bagaj & Kayıp Eşya -->
+            <div class="ulasim-icerik hizmet-panel gizli" id="yolcu-panel-bagaj">
+                <p class="ulasim-aciklama">
+                    Kayıp veya hasarlı bagaj durumlarında gümrüklü sahadan ayrılmadan ilgili yer hizmetleri kontuarına başvurmanız önemlidir.
+                </p>
+
+                <div class="ulasim-liste-kutu">
+                    <h4>Bagaj İşlemleri</h4>
+                    <ul class="ulasim-liste">
+                        <li><strong>Kayıp Bagaj (PIR):</strong> Bagajınız banttan çıkmazsa salondan çıkmadan <em>Lost Baggage</em> kontuarına başvurup PIR (Bagaj Aksaklık Raporu) düzenletin.</li>
+                        <li><strong>Hasarlı Bagaj:</strong> Uçuşta zarar gören bagajlar için havalimanından ayrılmadan tutanak tutturulmalıdır.</li>
+                        <li><strong>Bagaj Sarma Ünitesi:</strong> Giden yolcu salonunda bagajlarınızı koruyucu filmle sardırabilirsiniz.</li>
+                    </ul>
+                </div>
+
+                <div class="ulasim-not-kutu">
+                    <strong>Kayıp Eşya Birimi (İstanbul Handling):</strong>
+                    <p>+90 (392) 231 47 14 (Dahili: 5) &bull; +90 (533) 888 28 81</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         10. İLETİŞİM & DANIŞMA MODALI
+         ========================================================= -->
+    <div class="modal-arkaplan gizli" id="iletisim-danisma-modal" role="dialog" aria-modal="true" aria-labelledby="iletisim-modal-baslik">
+        <div class="modal-kutu modal-kutu-genis">
+            <div class="modal-ust">
+                <h2 class="modal-baslik" id="iletisim-modal-baslik">İletişim &amp; Danışma</h2>
+                <button type="button" class="modal-kapat" aria-label="Pencereyi Kapat">&times;</button>
+            </div>
+
+            <div class="sekme-grubu modal-sekmeler" role="tablist" aria-label="İletişim Bölümleri">
+                <button
+                    type="button"
+                    class="sekme-buton hizmet-sekme-buton aktif"
+                    data-hedef-panel="iletisim-panel-genel"
+                    role="tab"
+                    aria-selected="true"
+                >
+                    Danışma &amp; Acil
+                </button>
+                <button
+                    type="button"
+                    class="sekme-buton hizmet-sekme-buton"
+                    data-hedef-panel="iletisim-panel-havayollari"
+                    role="tab"
+                    aria-selected="false"
+                >
+                    Havayolu Ofisleri
+                </button>
+            </div>
+
+            <!-- Sekme 1: Genel Danışma & Acil -->
+            <div class="ulasim-icerik hizmet-panel" id="iletisim-panel-genel">
+                <div class="ulasim-bilgi-izgara">
+                    <div class="ulasim-bilgi-kutu vurgu-turuncu">
+                        <span class="ulasim-etiket">7/24 Havalimanı Danışma</span>
+                        <strong class="ulasim-deger-kucuk">+90 (392) 600 50 00</strong>
+                    </div>
+                    <div class="ulasim-bilgi-kutu">
+                        <span class="ulasim-etiket">Acil Yardım (Polis / Ambulans)</span>
+                        <strong class="ulasim-deger-kucuk">155 &bull; 112 / 154</strong>
+                    </div>
+                </div>
+
+                <div class="ulasim-liste-kutu">
+                    <h4>Kurumsal İletişim Bilgileri</h4>
+                    <ul class="ulasim-liste">
+                        <li><strong>Adres:</strong> Ercan Havalimanı, 99100 Lefkoşa / KKTC (Mersin 10)</li>
+                        <li><strong>E-posta:</strong> info@ttairport.aero</li>
+                        <li><strong>Faks:</strong> +90 (392) 600 50 60</li>
+                        <li><strong>Sivil Havacılık Dairesi:</strong> +90 (392) 600 51 00</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Sekme 2: Havayolu Ofisleri -->
+            <div class="ulasim-icerik hizmet-panel gizli" id="iletisim-panel-havayollari">
+                <div class="ulasim-liste-kutu">
+                    <h4>Ercan Havalimanı Havayolu &amp; Yer Hizmetleri</h4>
+                    <ul class="ulasim-liste">
+                        <li><strong>Turkish Airlines (THY) Ercan:</strong> +90 (392) 231 47 90 / 444 0 849</li>
+                        <li><strong>Pegasus Ercan Ofisi:</strong> +90 (392) 231 42 88</li>
+                        <li><strong>İstanbul Handling (Kayıp Eşya):</strong> +90 (392) 231 47 14 (Dahili: 5)</li>
+                    </ul>
+                </div>
+
+                <a
+                    href="https://www.ercanhavalimani.com/ucus-bilgileri"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="auth-gonder-buton buton-lacivert ulasim-link-buton"
+                >
+                    Ercan Havalimanı Rehber Sitesi (ercanhavalimani.com) &nearr;
+                </a>
+            </div>
         </div>
     </div>
 
