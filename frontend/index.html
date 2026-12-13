@@ -42,12 +42,25 @@
              ========================================================= -->
         <section class="hero-bolumu">
             <div class="konteyner hero-icerik">
-                <!-- Başlık Üstündeki Şeffaf Konum ve Canlı Saat Rozeti -->
-                <div class="hero-rozet" aria-live="off">
-                    <span class="rozet-nokta" aria-hidden="true"></span>
-                    <span>ECN &bull; Lefkoşa, KKTC</span>
+                <!-- Başlık Üstündeki Canlı Havalimanı Durum Şeridi (Konum, Tarih/Saat ve Hava Durumu) -->
+                <div class="hero-rozet" aria-label="Ercan Havalimanı Canlı Durum Bilgisi">
+                    <span class="rozet-ogesi">
+                        <span class="rozet-nokta" aria-hidden="true"></span>
+                        <span>ECN &bull; Lefkoşa, KKTC</span>
+                    </span>
+
                     <span class="rozet-ayirici" aria-hidden="true">|</span>
-                    <span id="canli-saat">--:--:--</span>
+
+                    <!-- Kıbrıs/Ercan Canlı Tarih ve Saat -->
+                    <span class="rozet-ogesi">
+                        <span id="canli-tarih">--</span>
+                        <span class="saat-deger" id="canli-saat">--:--:--</span>
+                    </span>
+
+                    <span class="rozet-ayirici" aria-hidden="true">|</span>
+
+                    <!-- Open-Meteo Anlık Hava Durumu -->
+                    <span class="rozet-ogesi" id="canli-hava">Hava durumu yükleniyor...</span>
                 </div>
 
                 <h1>Ercan Havalimanı'na Hoş Geldiniz</h1>

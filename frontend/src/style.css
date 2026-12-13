@@ -172,23 +172,35 @@ main {
     max-width: 780px;
 }
 
-/* Başlık Üstündeki Şeffaf Konum ve Canlı Saat Rozeti (Pill Badge) */
+/* Başlık Üstündeki Canlı Havalimanı Durum Şeridi (Konum, Tarih/Saat, Hava Durumu) */
 .hero-rozet {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 8px 12px;
     background-color: rgba(255, 255, 255, 0.14);
     border: 1px solid rgba(255, 255, 255, 0.28);
     border-radius: 999px;
-    padding: 6px 16px;
+    padding: 8px 20px;
     margin-bottom: 18px;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 600;
     letter-spacing: 0.2px;
     color: var(--renk-beyaz);
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    max-width: 100%;
+}
+
+.rozet-ogesi {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.saat-deger {
+    color: #FFD1A9;
+    font-variant-numeric: tabular-nums;
 }
 
 .rozet-nokta {
@@ -200,7 +212,7 @@ main {
 }
 
 .rozet-ayirici {
-    opacity: 0.55;
+    opacity: 0.45;
 }
 
 /* Hero Başlığı ve Alt Açıklama (Hafif Metin Gölgesi ile Net Okunabilirlik) */
@@ -573,6 +585,20 @@ main {
 
     .hero-bolumu {
         padding: 40px 0 58px;
+    }
+
+    /* Mobilde canlı durum şeridi taşmadan alt alta düzenli hizalanır */
+    .hero-rozet {
+        flex-direction: column;
+        border-radius: 14px;
+        padding: 10px 16px;
+        gap: 6px;
+        width: 100%;
+        font-size: 13px;
+    }
+
+    .rozet-ayirici {
+        display: none;
     }
 
     .hero-bolumu h1 {
