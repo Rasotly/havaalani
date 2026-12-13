@@ -1,0 +1,442 @@
+<?php
+// =====================================================================
+// ERCAN HAVALİMANI (ECN) - ADMİN UÇUŞ YÖNETİM PANELİ (admin.php)
+// =====================================================================
+
+// 1. OTURUM KONTROLÜ VE ÖNBELLEK ENGELLEME
+session_start();
+
+// Çıkış yapıldıktan sonra tarayıcı geri tuşuyla panelin önbellekten açılmasını engelle
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+
+// Giriş yapmamış kullanıcıyı otomatik olarak admin_login.php sayfasına yönlendir
+if (empty($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
+    header('Location: admin_login.php');
+    exit;
+}
+
+// Temel ayarlar
+$VERI_DOSYASI = __DIR__ . '/data/flights.json';
+$ANA_SAYFA_URL = 'http://localhost:4141'; // Ana sayfa (Vite) adresi
+$GECERLI_DURUMLAR = ['Zamanında', 'Gecikmeli', 'İptal', 'Kapı Kapandı'];
+$GECERLI_TURLER = ['giden', 'gelen'];
+
+// =====================================================================
+// 2. JSON DOSYASI OKUMA VE YAZMA YARDIMCI FONKSİYONLARI
+// =====================================================================
+
+// data/flights.json dosyasını okuyup PHP dizisi olarak döndürür
+function ucuslariOku($dosyaYolu) {
+    if (!file_exists($dosyaYolu)) {
+        return [];
+    }
+
+    $icerik = file_get_contents($dosyaYolu);
+    $veriler = json_decode($icerik, true);
+
+    return is_array($veriler) ? $veriler : [];
+}
+
+// Güncel uçuş listesini düzenli JSON formatında data/flights.json dosyasına yazar
+function ucuslariKaydet($dosyaYolu, $ucuslar) {
+    $klasor = dirname($dosyaYolu);
+    if (!is_dir($klasor)) {
+        mkdir($klasor, 0777, true);
+    }
+
+    $jsonMetni = json_encode(array_values($ucuslar), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+    return file_put_contents($dosyaYolu, $jsonMetni) !== false;
+}
+
+// Durum metnine göre uygun CSS rozet sınıfını döndürür
+function durumRozetSinifi($durum) {
+    if ($durum === 'Zamanında') return 'rozet-zamaninda';
+    if ($durum === 'Gecikmeli') return 'rozet-gecikmeli';
+    if ($durum === 'İptal') return 'rozet-iptal';
+    return 'rozet-kapandi';
+}
+
+// İstatistik hesaplama modülünü dahil et (backend/istatistik.php)
+require_once __DIR__ . '/backend/istatistik.php';
+
+// Mevcut uçuşları dosyadan oku
+$ucuslar = ucuslariOku($VERI_DOSYASI);
+
+// =====================================================================
+// 3. FORM İŞLEMLERİ (EKLEME, DURUM GÜNCELLEME VE SİLME)
+// =====================================================================
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $islem = $_POST['islem'] ?? '';
+
+    // --- A) YENİ UÇUŞ EKLEME ---
+    if ($islem === 'ekle') {
+        $tur = $_POST['type'] ?? 'giden';
+        $ucus_no = strtoupper(trim($_POST['flightNo'] ?? ''));
+        $havayolu = trim($_POST['airline'] ?? '');
+        $sehir = trim($_POST['city'] ?? '');
+        $saat = trim($_POST['time'] ?? '');
+        $durum = $_POST['status'] ?? 'Zamanında';
+
+        if (!in_array($tur, $GECERLI_TURLER, true)) {
+            $tur = 'giden';
+        }
+        if (!in_array($durum, $GECERLI_DURUMLAR, true)) {
+            $durum = 'Zamanında';
+        }
+
+        if ($ucus_no === '' || $havayolu === '' || $sehir === '' || $saat === '') {
+            $_SESSION['hata_mesaji'] = 'Lütfen tüm uçuş bilgilerini eksiksiz doldurun.';
+        } else {
+            $yeni_ucus = [
+                'id' => uniqid('flt_'),
+                'type' => $tur,
+                'flightNo' => $ucus_no,
+                'airline' => $havayolu,
+                'city' => $sehir,
+                'time' => $saat,
+                'status' => $durum
+            ];
+
+            $ucuslar[] = $yeni_ucus;
+            if (ucuslariKaydet($VERI_DOSYASI, $ucuslar)) {
+                $_SESSION['basari_mesaji'] = 'Yeni uçuş başarıyla eklendi.';
+            } else {
+                $_SESSION['hata_mesaji'] = 'Uçuş kaydedilirken dosya yazma hatası oluştu.';
+            }
+        }
+
+        header('Location: admin.php');
+        exit;
+    }
+
+    // --- B) MEVCUT UÇUŞUN DURUMUNU GÜNCELLEME ---
+    if ($islem === 'guncelle') {
+        $hedef_id = $_POST['id'] ?? '';
+        $yeni_durum = $_POST['status'] ?? '';
+
+        if ($hedef_id !== '' && in_array($yeni_durum, $GECERLI_DURUMLAR, true)) {
+            $bulundu = false;
+
+            foreach ($ucuslar as &$ucus) {
+                if (($ucus['id'] ?? '') === $hedef_id) {
+                    $ucus['status'] = $yeni_durum;
+                    $bulundu = true;
+                    break;
+                }
+            }
+            unset($ucus);
+
+            if ($bulundu && ucuslariKaydet($VERI_DOSYASI, $ucuslar)) {
+                $_SESSION['basari_mesaji'] = 'Uçuş durumu başarıyla güncellendi.';
+            } else {
+                $_SESSION['hata_mesaji'] = 'Uçuş durumu güncellenemedi.';
+            }
+        }
+
+        header('Location: admin.php');
+        exit;
+    }
+
+    // --- C) MEVCUT UÇUŞU SİLME ---
+    if ($islem === 'sil') {
+        $hedef_id = $_POST['id'] ?? '';
+
+        if ($hedef_id !== '') {
+            $onceki_sayi = count($ucuslar);
+            $ucuslar = array_filter($ucuslar, function ($ucus) use ($hedef_id) {
+                return ($ucus['id'] ?? '') !== $hedef_id;
+            });
+
+            if (count($ucuslar) < $onceki_sayi && ucuslariKaydet($VERI_DOSYASI, $ucuslar)) {
+                $_SESSION['basari_mesaji'] = 'Uçuş başarıyla silindi.';
+            } else {
+                $_SESSION['hata_mesaji'] = 'Uçuş silinemedi.';
+            }
+        }
+
+        header('Location: admin.php');
+        exit;
+    }
+}
+
+// Tek seferlik bildirim mesajlarını oturumdan al ve temizle
+$basari_mesaji = $_SESSION['basari_mesaji'] ?? '';
+$hata_mesaji = $_SESSION['hata_mesaji'] ?? '';
+unset($_SESSION['basari_mesaji'], $_SESSION['hata_mesaji']);
+
+// Özet kartları için uçuş istatistiklerini PHP tarafında hesapla
+$istatistikler = ucusIstatistikleriHesapla($ucuslar);
+?>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Paneli - Ercan Havalimanı (ECN)</title>
+    <link rel="stylesheet" href="admin_style.css">
+</head>
+<body>
+
+    <!-- =========================================================
+         1. ÜST YÖNETİM ÇUBUĞU
+         ========================================================= -->
+    <header class="admin-ust-bar">
+        <div class="konteyner admin-bar-icerik">
+            <div class="admin-baslik-grubu">
+                <span class="admin-logo-kutu" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                    </svg>
+                </span>
+                <span class="admin-baslik">Ercan Havalimanı (ECN) - Admin Paneli</span>
+            </div>
+
+            <div class="admin-bar-butonlar">
+                <a href="<?php echo htmlspecialchars($ANA_SAYFA_URL, ENT_QUOTES, 'UTF-8'); ?>" class="buton buton-beyaz-cerceve">
+                    Siteyi Görüntüle
+                </a>
+                <a href="logout.php" class="buton buton-turuncu">
+                    Çıkış Yap
+                </a>
+            </div>
+        </div>
+        <div class="kurumsal-serit" aria-hidden="true"></div>
+    </header>
+
+    <main class="admin-icerik">
+        <div class="konteyner">
+
+            <!-- İşlem Sonucu Bildirim Mesajları -->
+            <?php if ($basari_mesaji !== ''): ?>
+                <div class="bildirim bildirim-basari" role="status">
+                    <?php echo htmlspecialchars($basari_mesaji, ENT_QUOTES, 'UTF-8'); ?>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($hata_mesaji !== ''): ?>
+                <div class="bildirim bildirim-hata" role="alert">
+                    <?php echo htmlspecialchars($hata_mesaji, ENT_QUOTES, 'UTF-8'); ?>
+                </div>
+            <?php endif; ?>
+
+            <!-- =========================================================
+                 1.5 ÖZET İSTATİSTİK KARTLARI (backend/istatistik.php)
+                 ========================================================= -->
+            <section class="istatistik-izgara" aria-label="Uçuş Özet İstatistikleri">
+                <div class="istatistik-karti kart-lacivert">
+                    <span class="istatistik-etiket">Toplam Uçuş</span>
+                    <strong class="istatistik-sayi"><?php echo (int) $istatistikler['toplam']; ?></strong>
+                    <span class="istatistik-aciklama">Sistemdeki tüm kayıtlı uçuşlar</span>
+                </div>
+
+                <div class="istatistik-karti kart-mavi">
+                    <span class="istatistik-etiket">Giden Yolcu</span>
+                    <strong class="istatistik-sayi"><?php echo (int) $istatistikler['giden']; ?></strong>
+                    <span class="istatistik-aciklama">Ercan'dan kalkacak uçuşlar</span>
+                </div>
+
+                <div class="istatistik-karti kart-turuncu">
+                    <span class="istatistik-etiket">Gelen Yolcu</span>
+                    <strong class="istatistik-sayi"><?php echo (int) $istatistikler['gelen']; ?></strong>
+                    <span class="istatistik-aciklama">Ercan'a inecek uçuşlar</span>
+                </div>
+
+                <div class="istatistik-karti kart-kirmizi">
+                    <span class="istatistik-etiket">Gecikmeli / İptal</span>
+                    <strong class="istatistik-sayi"><?php echo (int) $istatistikler['gecikmeli_iptal']; ?></strong>
+                    <span class="istatistik-aciklama">Dikkat gerektiren uçuşlar</span>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 2. YENİ UÇUŞ EKLEME FORMU
+                 ========================================================= -->
+            <section class="panel-karti">
+                <h2 class="kart-baslik">Yeni Uçuş Ekle</h2>
+                <p class="kart-alt-yazi">Eklediğiniz uçuşlar anında ana sayfadaki uçuş bilgi panosuna yansır.</p>
+
+                <form method="POST" action="admin.php">
+                    <input type="hidden" name="islem" value="ekle">
+
+                    <div class="form-izgara">
+                        <div class="form-grup">
+                            <label for="type">Uçuş Türü</label>
+                            <select id="type" name="type" class="form-kontrol" required>
+                                <option value="giden">Giden Yolcu</option>
+                                <option value="gelen">Gelen Yolcu</option>
+                            </select>
+                        </div>
+
+                        <div class="form-grup">
+                            <label for="flightNo">Uçuş No</label>
+                            <input
+                                type="text"
+                                id="flightNo"
+                                name="flightNo"
+                                class="form-kontrol"
+                                placeholder="Örn. TK965"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-grup">
+                            <label for="airline">Havayolu</label>
+                            <input
+                                type="text"
+                                id="airline"
+                                name="airline"
+                                class="form-kontrol"
+                                placeholder="Örn. Turkish Airlines"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-grup">
+                            <label for="city">Şehir / Rota</label>
+                            <input
+                                type="text"
+                                id="city"
+                                name="city"
+                                class="form-kontrol"
+                                placeholder="Örn. Antalya (AYT)"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-grup">
+                            <label for="time">Saat</label>
+                            <input
+                                type="time"
+                                id="time"
+                                name="time"
+                                class="form-kontrol"
+                                value="21:30"
+                                required
+                            >
+                        </div>
+
+                        <div class="form-grup">
+                            <label for="status">Durum</label>
+                            <select id="status" name="status" class="form-kontrol" required>
+                                <?php foreach ($GECERLI_DURUMLAR as $durum_secenek): ?>
+                                    <option value="<?php echo htmlspecialchars($durum_secenek, ENT_QUOTES, 'UTF-8'); ?>">
+                                        <?php echo htmlspecialchars($durum_secenek, ENT_QUOTES, 'UTF-8'); ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-alt-buton">
+                        <button type="submit" class="buton buton-turuncu">
+                            Uçuş Ekle
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- =========================================================
+                 3. MEVCUT UÇUŞLARI LİSTELEME, GÜNCELLEME VE SİLME TABLOSU
+                 ========================================================= -->
+            <section class="panel-karti">
+                <h2 class="kart-baslik">Mevcut Uçuşlar (<?php echo count($ucuslar); ?>)</h2>
+                <p class="kart-alt-yazi">Sistemde kayıtlı tüm giden ve gelen uçuşların durumunu güncelleyebilir veya silebilirsiniz.</p>
+
+                <div class="tablo-sarici">
+                    <table class="admin-tablo">
+                        <thead>
+                            <tr>
+                                <th>Tür</th>
+                                <th>Uçuş No</th>
+                                <th>Havayolu</th>
+                                <th>Şehir / Rota</th>
+                                <th>Saat</th>
+                                <th>Durum</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if (count($ucuslar) === 0): ?>
+                                <tr>
+                                    <td colspan="7" class="bos-tablo">Sistemde henüz kayıtlı uçuş bulunmuyor.</td>
+                                </tr>
+                            <?php else: ?>
+                                <?php foreach ($ucuslar as $ucus): ?>
+                                    <?php
+                                        $ucus_id = $ucus['id'] ?? '';
+                                        $ucus_tur = ($ucus['type'] ?? 'giden') === 'gelen' ? 'gelen' : 'giden';
+                                        $ucus_durum = $ucus['status'] ?? 'Zamanında';
+                                    ?>
+                                    <tr>
+                                        <td>
+                                            <span class="rozet <?php echo $ucus_tur === 'giden' ? 'rozet-giden' : 'rozet-gelen'; ?>">
+                                                <?php echo $ucus_tur === 'giden' ? 'Giden' : 'Gelen'; ?>
+                                            </span>
+                                        </td>
+                                        <td class="ucus-no">
+                                            <?php echo htmlspecialchars($ucus['flightNo'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
+                                        </td>
+                                        <td>
+                                            <?php echo htmlspecialchars($ucus['airline'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
+                                        </td>
+                                        <td>
+                                            <?php echo htmlspecialchars($ucus['city'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
+                                        </td>
+                                        <td>
+                                            <?php echo htmlspecialchars($ucus['time'] ?? '', ENT_QUOTES, 'UTF-8'); ?>
+                                        </td>
+                                        <td>
+                                            <span class="rozet <?php echo durumRozetSinifi($ucus_durum); ?>">
+                                                <?php echo htmlspecialchars($ucus_durum, ENT_QUOTES, 'UTF-8'); ?>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="islem-grubu">
+                                                <!-- Durum Güncelleme Formu -->
+                                                <form method="POST" action="admin.php" class="satir-form">
+                                                    <input type="hidden" name="islem" value="guncelle">
+                                                    <input type="hidden" name="id" value="<?php echo htmlspecialchars($ucus_id, ENT_QUOTES, 'UTF-8'); ?>">
+                                                    <select name="status" class="durum-secici" aria-label="Durum Seç">
+                                                        <?php foreach ($GECERLI_DURUMLAR as $secenek): ?>
+                                                            <option
+                                                                value="<?php echo htmlspecialchars($secenek, ENT_QUOTES, 'UTF-8'); ?>"
+                                                                <?php echo $ucus_durum === $secenek ? 'selected' : ''; ?>
+                                                            >
+                                                                <?php echo htmlspecialchars($secenek, ENT_QUOTES, 'UTF-8'); ?>
+                                                            </option>
+                                                        <?php endforeach; ?>
+                                                    </select>
+                                                    <button type="submit" class="buton buton-lacivert buton-kucuk">
+                                                        Güncelle
+                                                    </button>
+                                                </form>
+
+                                                <!-- Uçuş Silme Formu -->
+                                                <form
+                                                    method="POST"
+                                                    action="admin.php"
+                                                    class="satir-form"
+                                                    onsubmit="return confirm('Bu uçuşu silmek istediğinize emin misiniz?');"
+                                                >
+                                                    <input type="hidden" name="islem" value="sil">
+                                                    <input type="hidden" name="id" value="<?php echo htmlspecialchars($ucus_id, ENT_QUOTES, 'UTF-8'); ?>">
+                                                    <button type="submit" class="buton buton-kirmizi buton-kucuk">
+                                                        Sil
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+</body>
+</html>

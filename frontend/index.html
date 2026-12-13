@@ -22,14 +22,35 @@
                 <span class="marka-yazi">Ercan Havalimanı <span class="havalimani-kod">(ECN)</span></span>
             </a>
 
-            <!-- Sağ Taraf: Temel Gezinme Linkleri -->
-            <nav class="menu-linkleri" aria-label="Ana Menü">
-                <a href="#ana-sayfa">Ana Sayfa</a>
-                <a href="#ucus-bilgileri">Uçuş Bilgileri</a>
-                <a href="#hizmetler">Hizmetler</a>
-                <a href="#ulasim">Ulaşım</a>
-                <a href="#iletisim">İletişim</a>
-            </nav>
+            <!-- Sağ Taraf: Temel Gezinme Linkleri ve Kullanıcı Giriş Alanı -->
+            <div class="navbar-sag">
+                <nav class="menu-linkleri" aria-label="Ana Menü">
+                    <a href="#ana-sayfa">Ana Sayfa</a>
+                    <a href="#ucus-bilgileri">Uçuş Bilgileri</a>
+                    <a href="#hizmetler">Hizmetler</a>
+                    <a href="#ulasim">Ulaşım</a>
+                    <a href="#iletisim">İletişim</a>
+                </nav>
+
+                <!-- Oturum Kapalıyken Gösterilen Giriş Yap Butonu -->
+                <button type="button" class="giris-ac-buton" id="giris-ac-buton">
+                    Giriş Yap
+                </button>
+
+                <!-- Oturum Açıkken Gösterilen Kullanıcı Bilgisi ve Çıkış Butonu -->
+                <div class="kullanici-alani gizli" id="kullanici-alani">
+                    <span class="kullanici-bilgi">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        <span id="kullanici-selamlama">Merhaba</span>
+                    </span>
+                    <button type="button" class="cikis-buton" id="cikis-buton">
+                        Çıkış Yap
+                    </button>
+                </div>
+            </div>
         </div>
 
         <!-- Navbar Altındaki İki Renkli Kurumsal Şerit (Sol Lacivert, Sağ Turuncu) -->
@@ -234,6 +255,7 @@
                     <li><a href="#ucus-bilgileri">Uçuş Bilgileri</a></li>
                     <li><a href="#hizmetler">Hizmetler</a></li>
                     <li><a href="#ulasim">Otopark &amp; Ulaşım</a></li>
+                    <li><a href="http://localhost:8080/admin_login.php" id="admin-paneli-link">Admin Paneli</a></li>
                 </ul>
             </div>
 
@@ -253,6 +275,147 @@
             </div>
         </div>
     </footer>
+
+    <!-- =========================================================
+         6. YOLCU GİRİŞ YAP / KAYIT OL (AUTH) MODALI
+         ========================================================= -->
+    <div class="modal-arkaplan gizli" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="modal-baslik">
+        <div class="modal-kutu">
+            <!-- Modal Üst Satırı: Başlık ve Kapatma (X) Butonu -->
+            <div class="modal-ust">
+                <h2 class="modal-baslik" id="modal-baslik">Yolcu Hesabı</h2>
+                <button type="button" class="modal-kapat" id="modal-kapat" aria-label="Pencereyi Kapat">
+                    &times;
+                </button>
+            </div>
+
+            <!-- Giriş Yap ve Kayıt Ol Sekmeleri -->
+            <div class="sekme-grubu modal-sekmeler" role="tablist" aria-label="Hesap İşlemi Seçimi">
+                <button
+                    type="button"
+                    class="sekme-buton auth-sekme-buton aktif"
+                    id="auth-sekme-giris"
+                    data-auth-sekme="giris"
+                    role="tab"
+                    aria-selected="true"
+                >
+                    Giriş Yap
+                </button>
+                <button
+                    type="button"
+                    class="sekme-buton auth-sekme-buton"
+                    id="auth-sekme-kayit"
+                    data-auth-sekme="kayit"
+                    role="tab"
+                    aria-selected="false"
+                >
+                    Kayıt Ol
+                </button>
+            </div>
+
+            <!-- Form İçi Hata ve Başarı Mesaj Kutusu -->
+            <div class="auth-mesaj gizli" id="auth-mesaj" role="alert"></div>
+
+            <!-- Giriş Yap Formu -->
+            <form class="auth-form" id="giris-formu" novalidate>
+                <div class="form-grup">
+                    <label for="giris-eposta">E-posta</label>
+                    <input
+                        type="email"
+                        id="giris-eposta"
+                        class="form-input"
+                        placeholder="ornek@ecn.com"
+                        autocomplete="email"
+                    >
+                </div>
+
+                <div class="form-grup">
+                    <label for="giris-sifre">Şifre</label>
+                    <div class="sifre-alani">
+                        <input
+                            type="password"
+                            id="giris-sifre"
+                            class="form-input"
+                            placeholder="Şifrenizi girin"
+                            autocomplete="current-password"
+                        >
+                        <!-- Şifreyi Göster / Gizle Göz İkonu Butonu -->
+                        <button
+                            type="button"
+                            class="sifre-goster-buton"
+                            id="sifre-goster-buton"
+                            aria-label="Şifreyi Göster"
+                        >
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="auth-gonder-buton buton-lacivert">
+                    Giriş Yap
+                </button>
+
+                <!-- Sunumda Hızlı Test İçin Örnek Hesap Notu -->
+                <p class="demo-hesap-notu">
+                    Demo Hesap: <strong>yolcu@ecn.com</strong> / Şifre: <strong>123456</strong>
+                </p>
+            </form>
+
+            <!-- Kayıt Ol Formu -->
+            <form class="auth-form gizli" id="kayit-formu" novalidate>
+                <div class="form-grup">
+                    <label for="kayit-ad">Ad Soyad</label>
+                    <input
+                        type="text"
+                        id="kayit-ad"
+                        class="form-input"
+                        placeholder="Örn. Ahmet Yılmaz"
+                        autocomplete="name"
+                    >
+                </div>
+
+                <div class="form-grup">
+                    <label for="kayit-eposta">E-posta</label>
+                    <input
+                        type="email"
+                        id="kayit-eposta"
+                        class="form-input"
+                        placeholder="ornek@ecn.com"
+                        autocomplete="email"
+                    >
+                </div>
+
+                <div class="form-grup">
+                    <label for="kayit-sifre">Şifre</label>
+                    <input
+                        type="password"
+                        id="kayit-sifre"
+                        class="form-input"
+                        placeholder="En az 6 karakter"
+                        autocomplete="new-password"
+                    >
+                </div>
+
+                <div class="form-grup">
+                    <label for="kayit-sifre-tekrar">Şifre Tekrar</label>
+                    <input
+                        type="password"
+                        id="kayit-sifre-tekrar"
+                        class="form-input"
+                        placeholder="Şifrenizi tekrar girin"
+                        autocomplete="new-password"
+                    >
+                </div>
+
+                <button type="submit" class="auth-gonder-buton buton-turuncu">
+                    Kayıt Ol
+                </button>
+            </form>
+        </div>
+    </div>
 
     <script type="module" src="/src/main.js"></script>
 </body>

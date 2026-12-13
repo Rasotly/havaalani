@@ -1,0 +1,92 @@
+[
+    {
+        "id": "flt_1",
+        "type": "giden",
+        "flightNo": "TK961",
+        "airline": "Turkish Airlines",
+        "city": "Istanbul (IST)",
+        "time": "18:00",
+        "status": "Zamanında"
+    },
+    {
+        "id": "flt_2",
+        "type": "giden",
+        "flightNo": "PC1853",
+        "airline": "Pegasus",
+        "city": "Izmir (ADB)",
+        "time": "18:30",
+        "status": "Gecikmeli"
+    },
+    {
+        "id": "flt_3",
+        "type": "giden",
+        "flightNo": "VF123",
+        "airline": "AJet",
+        "city": "Ankara (ESB)",
+        "time": "19:15",
+        "status": "Zamanında"
+    },
+    {
+        "id": "flt_4",
+        "type": "giden",
+        "flightNo": "PC1900",
+        "airline": "Pegasus",
+        "city": "Istanbul (SAW)",
+        "time": "20:00",
+        "status": "İptal"
+    },
+    {
+        "id": "flt_5",
+        "type": "giden",
+        "flightNo": "TK963",
+        "airline": "Turkish Airlines",
+        "city": "Istanbul (IST)",
+        "time": "20:45",
+        "status": "Kapı Kapandı"
+    },
+    {
+        "id": "flt_6",
+        "type": "gelen",
+        "flightNo": "TK960",
+        "airline": "Turkish Airlines",
+        "city": "Istanbul (IST)",
+        "time": "17:20",
+        "status": "Zamanında"
+    },
+    {
+        "id": "flt_7",
+        "type": "gelen",
+        "flightNo": "PC1852",
+        "airline": "Pegasus",
+        "city": "Izmir (ADB)",
+        "time": "17:55",
+        "status": "Gecikmeli"
+    },
+    {
+        "id": "flt_8",
+        "type": "gelen",
+        "flightNo": "VF204",
+        "airline": "AJet",
+        "city": "Ankara (ESB)",
+        "time": "18:40",
+        "status": "Zamanında"
+    },
+    {
+        "id": "flt_9",
+        "type": "gelen",
+        "flightNo": "XQ710",
+        "airline": "SunExpress",
+        "city": "Antalya (AYT)",
+        "time": "19:10",
+        "status": "Kapı Kapandı"
+    },
+    {
+        "id": "flt_10",
+        "type": "gelen",
+        "flightNo": "PC1924",
+        "airline": "Pegasus",
+        "city": "Adana (COV)",
+        "time": "20:15",
+        "status": "İptal"
+    }
+]
