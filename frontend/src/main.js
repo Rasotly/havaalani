@@ -43,6 +43,24 @@ function durumRozetSinifiBul(durum) {
     return "rozet-kapandi";
 }
 
+// Hero rozetindeki canlı yerel saati her saniye günceller
+function canliSaatBaslat(saatElemani) {
+    if (!saatElemani) return;
+
+    function saatiYaz() {
+        const simdi = new Date();
+        saatElemani.textContent = simdi.toLocaleTimeString("tr-TR", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+        });
+    }
+
+    // Sayfa açılır açılmaz saati göster, ardından her 1 saniyede bir güncelle
+    saatiYaz();
+    setInterval(saatiYaz, 1000);
+}
+
 // =====================================================================
 // ANA UYGULAMA MANTIĞI (DOM YÜKLENDİĞİNDE ÇALIŞIR)
 // =====================================================================
@@ -54,6 +72,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const sekmeButonlari = document.querySelectorAll(".sekme-buton");
     const sehirSutunBaslik = document.getElementById("sehir-sutun-baslik");
     const ucusBolumu = document.getElementById("ucus-bilgileri");
+    const canliSaatElemani = document.getElementById("canli-saat");
+
+    // Hero rozetindeki canlı yerel saati başlat
+    canliSaatBaslat(canliSaatElemani);
 
     // Kullanıcının o an seçtiği sekme ("giden" veya "gelen")
     let aktifSekme = "giden";

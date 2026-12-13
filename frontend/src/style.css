@@ -141,7 +141,9 @@ main {
     color: var(--renk-turuncu);
 }
 
-/* Navbar Altındaki İki Renkli Kurumsal Vurgu Şeridi (5px) */
+/* Navbar Altındaki İki Renkli Kurumsal Vurgu Şeridi (5px)
+   Altındaki 2px beyaz çizgi ve hafif gölge, şeridin lacivert yarısının
+   Hero arka planıyla karışmasını önler. */
 .kurumsal-serit {
     width: 100%;
     height: 5px;
@@ -152,15 +154,17 @@ main {
         var(--renk-turuncu) 50%,
         var(--renk-turuncu) 100%
     );
+    border-bottom: 2px solid var(--renk-beyaz);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
 }
 
 /* =====================================================================
    2. KARŞILAMA ALANI (HERO) VE HIZLI UÇUŞ ARAMA
    ===================================================================== */
 .hero-bolumu {
-    background: linear-gradient(135deg, var(--renk-lacivert) 0%, var(--renk-lacivert-koyu) 100%);
+    background: linear-gradient(135deg, var(--renk-lacivert-koyu) 0%, var(--renk-lacivert) 100%);
     color: var(--renk-beyaz);
-    padding: 56px 0 72px;
+    padding: 52px 0 76px;
     text-align: center;
 }
 
@@ -168,20 +172,54 @@ main {
     max-width: 780px;
 }
 
+/* Başlık Üstündeki Şeffaf Konum ve Canlı Saat Rozeti (Pill Badge) */
+.hero-rozet {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    background-color: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    padding: 6px 16px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    color: var(--renk-beyaz);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.rozet-nokta {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--renk-turuncu);
+    flex-shrink: 0;
+}
+
+.rozet-ayirici {
+    opacity: 0.55;
+}
+
+/* Hero Başlığı ve Alt Açıklama (Hafif Metin Gölgesi ile Net Okunabilirlik) */
 .hero-bolumu h1 {
     font-size: 34px;
     font-weight: 700;
     margin-bottom: 12px;
     letter-spacing: -0.3px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
 .hero-aciklama {
     font-size: 16px;
-    color: rgba(255, 255, 255, 0.88);
+    color: rgba(255, 255, 255, 0.92);
     margin-bottom: 28px;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
 }
 
-/* Hızlı Arama Formu */
+/* Hızlı Arama Formu (Yumuşak Kutu Gölgesi ve Focus Turuncu Çerçeve) */
 .arama-formu {
     display: flex;
     gap: 10px;
@@ -190,7 +228,15 @@ main {
     background-color: var(--renk-beyaz);
     padding: 8px;
     border-radius: 12px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+    border: 2px solid transparent;
+    box-shadow: 0 14px 32px rgba(14, 28, 58, 0.28);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Arama kutusuna tıklandığında formun etrafında ince turuncu vurgu oluşur */
+.arama-formu:focus-within {
+    border-color: var(--renk-turuncu);
+    box-shadow: 0 14px 32px rgba(14, 28, 58, 0.32), 0 0 0 3px rgba(232, 119, 34, 0.28);
 }
 
 .arama-kutusu {
