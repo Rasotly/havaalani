@@ -510,7 +510,7 @@ body {
     color: var(--renk-lacivert);
 }
 
-/* Satır İçi Güncelle ve Sil Kontrolleri */
+/* Satır İçi Düzenle ve Sil Kontrolleri */
 .islem-grubu {
     display: flex;
     align-items: center;
@@ -521,21 +521,6 @@ body {
 .satir-form {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-}
-
-.durum-secici {
-    padding: 6px 8px;
-    font-size: 13px;
-    border: 1.5px solid var(--renk-kenarlik);
-    border-radius: 7px;
-    background-color: var(--renk-beyaz);
-    color: var(--renk-yazi);
-    outline: none;
-}
-
-.durum-secici:focus {
-    border-color: var(--renk-turuncu);
 }
 
 .bos-tablo {

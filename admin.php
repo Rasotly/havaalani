@@ -23,31 +23,11 @@ $GECERLI_DURUMLAR = ['Zamanında', 'Gecikmeli', 'İptal', 'Kapı Kapandı'];
 $GECERLI_TURLER = ['giden', 'gelen'];
 
 // =====================================================================
-// 2. JSON DOSYASI OKUMA VE YAZMA YARDIMCI FONKSİYONLARI
+// 2. MODÜLLERİ DAHİL ET VE VERİLERİ OKU (backend/)
 // =====================================================================
-
-// data/flights.json dosyasını okuyup PHP dizisi olarak döndürür
-function ucuslariOku($dosyaYolu) {
-    if (!file_exists($dosyaYolu)) {
-        return [];
-    }
-
-    $icerik = file_get_contents($dosyaYolu);
-    $veriler = json_decode($icerik, true);
-
-    return is_array($veriler) ? $veriler : [];
-}
-
-// Güncel uçuş listesini düzenli JSON formatında data/flights.json dosyasına yazar
-function ucuslariKaydet($dosyaYolu, $ucuslar) {
-    $klasor = dirname($dosyaYolu);
-    if (!is_dir($klasor)) {
-        mkdir($klasor, 0777, true);
-    }
-
-    $jsonMetni = json_encode(array_values($ucuslar), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-    return file_put_contents($dosyaYolu, $jsonMetni) !== false;
-}
+require_once __DIR__ . '/backend/ucus_islem.php';
+require_once __DIR__ . '/backend/istatistik.php';
+require_once __DIR__ . '/backend/filtre.php';
 
 // Durum metnine göre uygun CSS rozet sınıfını döndürür
 function durumRozetSinifi($durum) {
@@ -56,10 +36,6 @@ function durumRozetSinifi($durum) {
     if ($durum === 'İptal') return 'rozet-iptal';
     return 'rozet-kapandi';
 }
-
-// İstatistik ve filtreleme modüllerini dahil et (backend/)
-require_once __DIR__ . '/backend/istatistik.php';
-require_once __DIR__ . '/backend/filtre.php';
 
 // Mevcut uçuşları dosyadan oku
 $ucuslar = ucuslariOku($VERI_DOSYASI);
@@ -81,6 +57,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!in_array($tur, $GECERLI_TURLER, true)) {
             $tur = 'giden';
+        }
+        if (!in_array($havayolu, $GECERLI_HAVAYOLLARI, true)) {
+            $havayolu = '';
         }
         if (!in_array($durum, $GECERLI_DURUMLAR, true)) {
             $durum = 'Zamanında';
@@ -111,35 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    // --- B) MEVCUT UÇUŞUN DURUMUNU GÜNCELLEME ---
-    if ($islem === 'guncelle') {
-        $hedef_id = $_POST['id'] ?? '';
-        $yeni_durum = $_POST['status'] ?? '';
-
-        if ($hedef_id !== '' && in_array($yeni_durum, $GECERLI_DURUMLAR, true)) {
-            $bulundu = false;
-
-            foreach ($ucuslar as &$ucus) {
-                if (($ucus['id'] ?? '') === $hedef_id) {
-                    $ucus['status'] = $yeni_durum;
-                    $bulundu = true;
-                    break;
-                }
-            }
-            unset($ucus);
-
-            if ($bulundu && ucuslariKaydet($VERI_DOSYASI, $ucuslar)) {
-                $_SESSION['basari_mesaji'] = 'Uçuş durumu başarıyla güncellendi.';
-            } else {
-                $_SESSION['hata_mesaji'] = 'Uçuş durumu güncellenemedi.';
-            }
-        }
-
-        header('Location: admin.php');
-        exit;
-    }
-
-    // --- C) MEVCUT UÇUŞU SİLME ---
+    // --- B) MEVCUT UÇUŞU SİLME ---
     if ($islem === 'sil') {
         $hedef_id = $_POST['id'] ?? '';
 
@@ -298,14 +249,14 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
 
                         <div class="form-grup">
                             <label for="airline">Havayolu</label>
-                            <input
-                                type="text"
-                                id="airline"
-                                name="airline"
-                                class="form-kontrol"
-                                placeholder="Örn. Turkish Airlines"
-                                required
-                            >
+                            <select id="airline" name="airline" class="form-kontrol" required>
+                                <option value="">Havayolu Seçin</option>
+                                <?php foreach ($GECERLI_HAVAYOLLARI as $havayolu_secenek): ?>
+                                    <option value="<?php echo htmlspecialchars($havayolu_secenek, ENT_QUOTES, 'UTF-8'); ?>">
+                                        <?php echo htmlspecialchars($havayolu_secenek, ENT_QUOTES, 'UTF-8'); ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
                         </div>
 
                         <div class="form-grup">
@@ -463,24 +414,13 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
                                         </td>
                                         <td>
                                             <div class="islem-grubu">
-                                                <!-- Durum Güncelleme Formu -->
-                                                <form method="POST" action="admin.php" class="satir-form">
-                                                    <input type="hidden" name="islem" value="guncelle">
-                                                    <input type="hidden" name="id" value="<?php echo htmlspecialchars($ucus_id, ENT_QUOTES, 'UTF-8'); ?>">
-                                                    <select name="status" class="durum-secici" aria-label="Durum Seç">
-                                                        <?php foreach ($GECERLI_DURUMLAR as $secenek): ?>
-                                                            <option
-                                                                value="<?php echo htmlspecialchars($secenek, ENT_QUOTES, 'UTF-8'); ?>"
-                                                                <?php echo $ucus_durum === $secenek ? 'selected' : ''; ?>
-                                                            >
-                                                                <?php echo htmlspecialchars($secenek, ENT_QUOTES, 'UTF-8'); ?>
-                                                            </option>
-                                                        <?php endforeach; ?>
-                                                    </select>
-                                                    <button type="submit" class="buton buton-lacivert buton-kucuk">
-                                                        Güncelle
-                                                    </button>
-                                                </form>
+                                                <!-- Tüm Bilgileri (Uçuş No, Havayolu, Şehir, Saat, Tür, Durum) Düzenleme Linki -->
+                                                <a
+                                                    href="admin_duzenle.php?id=<?php echo urlencode($ucus_id); ?>"
+                                                    class="buton buton-lacivert buton-kucuk"
+                                                >
+                                                    Düzenle
+                                                </a>
 
                                                 <!-- Uçuş Silme Formu -->
                                                 <form
