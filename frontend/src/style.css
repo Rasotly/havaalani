@@ -1,54 +1,565 @@
-body {
-    background-color: #121212;
-    color: #e0e0e0;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    display: flex;
-    justify-content: center;
-    padding-top: 80px; /* Kutuyu biraz yukarıdan başlatır */
+/* =====================================================================
+   KURUMSAL RENK PALETİ VE TEMEL DEĞİŞKENLER (:root)
+   Ercan Havalimanı Aydınlık Tema (Lacivert - Turuncu - Beyaz)
+   ===================================================================== */
+:root {
+    /* Ana Kurumsal Renkler */
+    --renk-lacivert: #264685;        /* Navbar, ana başlıklar, tablo başlığı, footer */
+    --renk-lacivert-koyu: #1c3566;   /* Hover ve hero geçiş tonu */
+    --renk-turuncu: #E87722;         /* Butonlar, aktif sekmeler, ikon vurguları, şerit */
+    --renk-turuncu-koyu: #cf6517;    /* Buton hover tonu */
+
+    /* Zemin ve Yüzey Renkleri */
+    --renk-beyaz: #FFFFFF;           /* Kartlar ve içerik alanları */
+    --renk-zemin: #F3F5F8;           /* Genel sayfa arka planı */
+    --renk-satir-hover: #F7F9FC;     /* Tablo satır hover rengi */
+
+    /* Metin ve Çizgi Renkleri */
+    --renk-yazi: #1E293B;            /* Ana metin rengi */
+    --renk-yazi-soluk: #5B677A;      /* Alt açıklamalar için gri metin */
+    --renk-kenarlik: #E2E8F0;        /* İnce ayırıcı çizgiler */
+
+    /* Genel Ölçüler */
+    --kart-golge: 0 8px 24px rgba(38, 70, 133, 0.08);
+    --kose-yaricap: 12px;
+}
+
+/* =====================================================================
+   GENEL SAYFA SIFIRLAMA VE TEMEL STİLLER
+   ===================================================================== */
+* {
+    box-sizing: border-box;
     margin: 0;
+    padding: 0;
 }
 
-.board-container {
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--renk-zemin);
+    color: var(--renk-yazi);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+/* Sayfa içeriğini ortalayan genel taşıyıcı */
+.konteyner {
     width: 100%;
-    max-width: 900px;
-    background-color: #242424; /* Görseldeki koyu gri kutu rengi */
-    padding: 30px;
-    border-radius: 6px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 20px;
 }
 
-h1 {
-    color: #ffc107; /* Görseldeki sarı tonu */
-    text-align: center;
-    border-bottom: 1px solid #444; /* İnce alt çizgi */
-    padding-bottom: 20px;
-    margin-top: 0;
-    font-size: 26px;
+/* Sadece ekran okuyucular için erişilebilir gizli etiket */
+.ekran-okuyucu {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+/* =====================================================================
+   1. ÜST MENÜ (NAVBAR) VE İKİ RENKLİ KURUMSAL ŞERİT
+   ===================================================================== */
+.ust-menu {
+    background-color: var(--renk-beyaz);
+    box-shadow: 0 2px 10px rgba(38, 70, 133, 0.06);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.navbar-icerik {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 72px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+/* Sol Taraf: Logo ve Havalimanı Başlığı */
+.marka-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--renk-lacivert);
+    font-size: 20px;
     font-weight: 700;
 }
 
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 10px;
+.logo-ikon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background-color: rgba(232, 119, 34, 0.12);
+    color: var(--renk-turuncu);
+    flex-shrink: 0;
 }
 
-th, td {
-    padding: 16px 10px;
-    text-align: left;
-    border-bottom: 1px solid #333;
+.havalimani-kod {
+    color: var(--renk-turuncu);
+    font-weight: 800;
 }
 
-th {
-    color: #a0a0a0; /* Tablo başlıklarındaki soluk gri renk */
+/* Sağ Taraf: Menü Linkleri */
+.menu-linkleri {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.menu-linkleri a {
+    text-decoration: none;
+    color: var(--renk-lacivert);
+    font-size: 15px;
     font-weight: 600;
-    font-size: 15px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* "Uçuş verileri bekleniyor..." yazısının ayarı */
-#flights-body td {
-    color: #ffc107; 
+.menu-linkleri a:hover {
+    background-color: var(--renk-zemin);
+    color: var(--renk-turuncu);
+}
+
+/* Navbar Altındaki İki Renkli Kurumsal Vurgu Şeridi (5px) */
+.kurumsal-serit {
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(
+        to right,
+        var(--renk-lacivert) 0%,
+        var(--renk-lacivert) 50%,
+        var(--renk-turuncu) 50%,
+        var(--renk-turuncu) 100%
+    );
+}
+
+/* =====================================================================
+   2. KARŞILAMA ALANI (HERO) VE HIZLI UÇUŞ ARAMA
+   ===================================================================== */
+.hero-bolumu {
+    background: linear-gradient(135deg, var(--renk-lacivert) 0%, var(--renk-lacivert-koyu) 100%);
+    color: var(--renk-beyaz);
+    padding: 56px 0 72px;
     text-align: center;
-    padding: 25px;
+}
+
+.hero-icerik {
+    max-width: 780px;
+}
+
+.hero-bolumu h1 {
+    font-size: 34px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: -0.3px;
+}
+
+.hero-aciklama {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.88);
+    margin-bottom: 28px;
+}
+
+/* Hızlı Arama Formu */
+.arama-formu {
+    display: flex;
+    gap: 10px;
+    max-width: 660px;
+    margin: 0 auto;
+    background-color: var(--renk-beyaz);
+    padding: 8px;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+}
+
+.arama-kutusu {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    padding: 12px 14px;
     font-size: 15px;
+    color: var(--renk-yazi);
+    background-color: transparent;
+}
+
+.arama-kutusu::placeholder {
+    color: #8A96A8;
+}
+
+.arama-butonu {
+    background-color: var(--renk-turuncu);
+    color: var(--renk-beyaz);
+    border: none;
+    border-radius: 8px;
+    padding: 12px 26px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    white-space: nowrap;
+}
+
+.arama-butonu:hover {
+    background-color: var(--renk-turuncu-koyu);
+}
+
+/* =====================================================================
+   3. UÇUŞ BİLGİ PANOSU (KART, SEKMELER, TABLO VE ROZETLER)
+   ===================================================================== */
+.ucus-bolumu {
+    margin-top: -36px;
+    margin-bottom: 48px;
+}
+
+.ucus-karti {
+    background-color: var(--renk-beyaz);
+    border-radius: var(--kose-yaricap);
+    box-shadow: var(--kart-golge);
+    padding: 28px;
+    border: 1px solid var(--renk-kenarlik);
+}
+
+.ucus-kart-ust {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.bolum-baslik {
+    color: var(--renk-lacivert);
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.bolum-alt-yazi {
+    color: var(--renk-yazi-soluk);
+    font-size: 14px;
+}
+
+/* Giden / Gelen Yolcu Sekme Grubu */
+.sekme-grubu {
+    display: inline-flex;
+    background-color: var(--renk-zemin);
+    padding: 5px;
+    border-radius: 10px;
+    gap: 6px;
+}
+
+.sekme-buton {
+    border: none;
+    background-color: transparent;
+    color: var(--renk-lacivert);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sekme-buton:hover {
+    background-color: rgba(38, 70, 133, 0.08);
+}
+
+/* Aktif Sekme Stili (Turuncu Vurgu) */
+.sekme-buton.aktif {
+    background-color: var(--renk-turuncu);
+    color: var(--renk-beyaz);
+}
+
+/* Mobil Uyumluluk İçin Yatay Kaydırılabilir Tablo Taşıyıcısı */
+.tablo-sarici {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--renk-kenarlik);
+}
+
+.ucus-tablosu {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+/* Tablo Başlık Satırı (Lacivert Arka Plan, Beyaz Yazı) */
+.ucus-tablosu thead th {
+    background-color: var(--renk-lacivert);
+    color: var(--renk-beyaz);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 14px 16px;
+    white-space: nowrap;
+}
+
+.ucus-tablosu tbody td {
+    padding: 14px 16px;
+    font-size: 15px;
+    border-bottom: 1px solid var(--renk-kenarlik);
+    color: var(--renk-yazi);
+    vertical-align: middle;
+}
+
+.ucus-tablosu tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Tablo Satırı Hover Efekti */
+.ucus-tablosu tbody tr:hover {
+    background-color: var(--renk-satir-hover);
+}
+
+.ucus-no {
+    color: var(--renk-lacivert);
+    font-weight: 700;
+}
+
+.bilgi-satiri {
+    text-align: center;
+    color: var(--renk-yazi-soluk);
+    padding: 28px 16px;
+}
+
+/* Durum Rozetleri (Badges) */
+.durum-rozeti {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.rozet-zamaninda {
+    background-color: #E6F7EE;
+    color: #157347;
+}
+
+.rozet-gecikmeli {
+    background-color: #FFF3E5;
+    color: #C25A00;
+}
+
+.rozet-iptal {
+    background-color: #FDECEC;
+    color: #B91C1C;
+}
+
+.rozet-kapandi {
+    background-color: #E8EEF8;
+    color: #264685;
+}
+
+/* =====================================================================
+   4. HAVALİMANI HİZMET KARTLARI (4 SÜTUNLU BÖLÜM)
+   ===================================================================== */
+.hizmetler-bolumu {
+    padding: 8px 0 60px;
+}
+
+.hizmetler-baslik-alani {
+    margin-bottom: 24px;
+}
+
+.hizmet-kart-izgara {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.hizmet-karti {
+    background-color: var(--renk-beyaz);
+    border-radius: var(--kose-yaricap);
+    padding: 24px;
+    border: 1px solid var(--renk-kenarlik);
+    box-shadow: var(--kart-golge);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.hizmet-karti:hover {
+    transform: translateY(-3px);
+    border-color: var(--renk-turuncu);
+}
+
+.hizmet-ikon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background-color: rgba(232, 119, 34, 0.12);
+    color: var(--renk-turuncu);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+
+.hizmet-karti h3 {
+    color: var(--renk-lacivert);
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.hizmet-karti p {
+    color: var(--renk-yazi-soluk);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* =====================================================================
+   5. ALT BİLGİ (FOOTER)
+   ===================================================================== */
+.alt-bilgi {
+    background-color: var(--renk-lacivert);
+    color: var(--renk-beyaz);
+    padding-top: 44px;
+}
+
+.footer-izgara {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 32px;
+    padding-bottom: 32px;
+}
+
+.footer-sutun h3 {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.footer-sutun h4 {
+    font-size: 16px;
+    margin-bottom: 12px;
+    color: #FFD1A9;
+}
+
+.footer-sutun p {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.85);
+    margin-bottom: 8px;
+}
+
+.footer-link-listesi {
+    list-style: none;
+}
+
+.footer-link-listesi li {
+    margin-bottom: 8px;
+}
+
+.footer-link-listesi a {
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.2s ease;
+}
+
+.footer-link-listesi a:hover {
+    color: var(--renk-turuncu);
+}
+
+.footer-alt-satir {
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 18px 0;
+    text-align: center;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+/* =====================================================================
+   6. MOBİL VE TABLET UYUMLULUK (RESPONSIVE TASARIM)
+   ===================================================================== */
+
+/* Tablet Görünümü: Hizmet kartları 2 sütun olur */
+@media (max-width: 960px) {
+    .hizmet-kart-izgara {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .footer-izgara {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* Mobil Görünüm: Kartlar ve menü alt alta düzenli yerleşir */
+@media (max-width: 640px) {
+    .navbar-icerik {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .menu-linkleri {
+        width: 100%;
+        gap: 4px;
+    }
+
+    .menu-linkleri a {
+        font-size: 14px;
+        padding: 6px 10px;
+    }
+
+    .hero-bolumu {
+        padding: 40px 0 58px;
+    }
+
+    .hero-bolumu h1 {
+        font-size: 26px;
+    }
+
+    .arama-formu {
+        flex-direction: column;
+    }
+
+    .arama-butonu {
+        width: 100%;
+    }
+
+    .ucus-karti {
+        padding: 18px;
+    }
+
+    .sekme-grubu {
+        width: 100%;
+    }
+
+    .sekme-buton {
+        flex: 1;
+        text-align: center;
+    }
+
+    .hizmet-kart-izgara {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-izgara {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
 }

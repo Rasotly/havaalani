@@ -3,28 +3,236 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ercan Havalimanı (ECN) Uçuş Panosu</title>
+    <title>Ercan Havalimanı (ECN) - Uçuş Bilgi Sistemi</title>
 </head>
 <body>
-    <div class="board-container">
-        <h1>✈️ Ercan Havalimanı (ECN) - Giden Yolcu</h1>
-        <table>
-            <thead>
-                <tr>
-                    <th>Uçuş No</th>
-                    <th>Havayolu</th>
-                    <th>Nereye</th>
-                    <th>Saat</th>
-                    <th>Durum</th>
-                </tr>
-            </thead>
-            <tbody id="flights-body">
-                <tr>
-                    <td colspan="5" style="text-align: center; color: #f1c40f;">Uçuş verileri bekleniyor...</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+
+    <!-- =========================================================
+         1. ÜST MENÜ (NAVBAR) VE İKİ RENKLİ KURUMSAL ŞERİT
+         ========================================================= -->
+    <header class="ust-menu" id="ana-sayfa">
+        <div class="konteyner navbar-icerik">
+            <!-- Sol Taraf: Uçak İkonu ve Havalimanı Başlığı -->
+            <a href="#ana-sayfa" class="marka-logo">
+                <span class="logo-ikon" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                    </svg>
+                </span>
+                <span class="marka-yazi">Ercan Havalimanı <span class="havalimani-kod">(ECN)</span></span>
+            </a>
+
+            <!-- Sağ Taraf: Temel Gezinme Linkleri -->
+            <nav class="menu-linkleri" aria-label="Ana Menü">
+                <a href="#ana-sayfa">Ana Sayfa</a>
+                <a href="#ucus-bilgileri">Uçuş Bilgileri</a>
+                <a href="#hizmetler">Hizmetler</a>
+                <a href="#ulasim">Ulaşım</a>
+                <a href="#iletisim">İletişim</a>
+            </nav>
+        </div>
+
+        <!-- Navbar Altındaki İki Renkli Kurumsal Şerit (Sol Lacivert, Sağ Turuncu) -->
+        <div class="kurumsal-serit" aria-hidden="true"></div>
+    </header>
+
+    <main>
+        <!-- =========================================================
+             2. KARŞILAMA ALANI (HERO) VE HIZLI UÇUŞ ARAMA
+             ========================================================= -->
+        <section class="hero-bolumu">
+            <div class="konteyner hero-icerik">
+                <h1>Ercan Havalimanı'na Hoş Geldiniz</h1>
+                <p class="hero-aciklama">
+                    Kuzey Kıbrıs'ın dünyaya açılan modern kapısı. Giden ve gelen uçuşları anlık olarak takip edebilir, hızlıca arama yapabilirsiniz.
+                </p>
+
+                <!-- Hızlı Uçuş Arama Formu -->
+                <form class="arama-formu" id="arama-formu" role="search">
+                    <label for="ucus-arama" class="ekran-okuyucu">Uçuş ara</label>
+                    <input
+                        type="text"
+                        id="ucus-arama"
+                        class="arama-kutusu"
+                        placeholder="Uçuş no, havayolu veya şehir ara (örn. TK961, Pegasus, Istanbul)..."
+                        autocomplete="off"
+                    >
+                    <button type="submit" class="arama-butonu" id="arama-butonu">Ara</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             3. UÇUŞ BİLGİ PANOSU (GİDEN / GELEN YOLCU SEKMELİ)
+             ========================================================= -->
+        <section class="ucus-bolumu" id="ucus-bilgileri">
+            <div class="konteyner">
+                <div class="ucus-karti">
+                    <!-- Kart Üst Başlığı ve Sekme Butonları -->
+                    <div class="ucus-kart-ust">
+                        <div>
+                            <h2 class="bolum-baslik">Anlık Uçuş Bilgi Panosu</h2>
+                            <p class="bolum-alt-yazi">Güncel kalkış ve iniş saatlerini aşağıdan inceleyebilirsiniz.</p>
+                        </div>
+
+                        <!-- Giden Yolcu ve Gelen Yolcu Sekmeleri -->
+                        <div class="sekme-grubu" role="tablist" aria-label="Uçuş Türü Seçimi">
+                            <button
+                                type="button"
+                                class="sekme-buton aktif"
+                                id="sekme-giden"
+                                data-tur="giden"
+                                role="tab"
+                                aria-selected="true"
+                            >
+                                Giden Yolcu
+                            </button>
+                            <button
+                                type="button"
+                                class="sekme-buton"
+                                id="sekme-gelen"
+                                data-tur="gelen"
+                                role="tab"
+                                aria-selected="false"
+                            >
+                                Gelen Yolcu
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Yatay Kaydırılabilir Tablo Sarmalayıcı (Mobil Uyumluluk İçin) -->
+                    <div class="tablo-sarici">
+                        <table class="ucus-tablosu">
+                            <thead>
+                                <tr>
+                                    <th>Uçuş No</th>
+                                    <th>Havayolu</th>
+                                    <th id="sehir-sutun-baslik">Nereye</th>
+                                    <th>Saat</th>
+                                    <th>Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody id="flights-body">
+                                <tr>
+                                    <td colspan="5" class="bilgi-satiri">Uçuş verileri yükleniyor...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             4. HAVALİMANI HİZMET KARTLARI (4 SÜTUNLU OMURGA BÖLÜMÜ)
+             ========================================================= -->
+        <section class="hizmetler-bolumu" id="hizmetler">
+            <div class="konteyner">
+                <div class="hizmetler-baslik-alani">
+                    <h2 class="bolum-baslik">Havalimanı Hizmetleri</h2>
+                    <p class="bolum-alt-yazi">Yolculuğunuzu kolaylaştıran temel terminal ve ulaşım olanakları</p>
+                </div>
+
+                <div class="hizmet-kart-izgara">
+                    <!-- Kart 1: Otopark & Ulaşım -->
+                    <article class="hizmet-karti" id="ulasim">
+                        <div class="hizmet-ikon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="7" rx="2"/>
+                                <path d="M5 11l2-5h10l2 5"/>
+                                <circle cx="7.5" cy="18" r="1.5"/>
+                                <circle cx="16.5" cy="18" r="1.5"/>
+                            </svg>
+                        </div>
+                        <h3>Otopark &amp; Ulaşım</h3>
+                        <p>Terminal önü kapalı otopark, 7/24 taksi hizmeti ve şehir merkezlerine düzenli havalimanı servisleriyle kolay ulaşım sağlayın.</p>
+                    </article>
+
+                    <!-- Kart 2: Yeme & İçme -->
+                    <article class="hizmet-karti">
+                        <div class="hizmet-ikon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
+                                <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
+                                <line x1="6" y1="2" x2="6" y2="4"/>
+                                <line x1="10" y1="2" x2="10" y2="4"/>
+                                <line x1="14" y1="2" x2="14" y2="4"/>
+                            </svg>
+                        </div>
+                        <h3>Yeme &amp; İçme</h3>
+                        <p>Uçuş öncesinde dinlenebileceğiniz kafe, restoran ve hızlı servis noktaları terminal genelinde gün boyu hizmet vermektedir.</p>
+                    </article>
+
+                    <!-- Kart 3: Yolcu Hizmetleri -->
+                    <article class="hizmet-karti">
+                        <div class="hizmet-ikon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="7" width="16" height="13" rx="2"/>
+                                <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                <line x1="9" y1="11" x2="9" y2="16"/>
+                                <line x1="15" y1="11" x2="15" y2="16"/>
+                            </svg>
+                        </div>
+                        <h3>Yolcu Hizmetleri</h3>
+                        <p>Ücretsiz Wi-Fi, kayıp eşya birimi, özel gereksinimli yolcu desteği ve VIP dinlenme salonu imkanlarından yararlanabilirsiniz.</p>
+                    </article>
+
+                    <!-- Kart 4: İletişim & Danışma -->
+                    <article class="hizmet-karti">
+                        <div class="hizmet-ikon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                            </svg>
+                        </div>
+                        <h3>İletişim &amp; Danışma</h3>
+                        <p>Uçuşlarınız veya terminal olanakları hakkında her türlü sorunuz için 7/24 danışma masamız ve çağrı merkezimiz yanınızdadır.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =========================================================
+         5. ALT BİLGİ (FOOTER)
+         ========================================================= -->
+    <footer class="alt-bilgi" id="iletisim">
+        <div class="konteyner footer-izgara">
+            <!-- Sol Sütun: Havalimanı Kısa Bilgisi -->
+            <div class="footer-sutun">
+                <h3>Ercan Havalimanı (ECN)</h3>
+                <p>
+                    Kuzey Kıbrıs Türk Cumhuriyeti'nin uluslararası havalimanı olan Ercan Havalimanı, güvenli ve konforlu seyahat deneyimi sunmaktadır.
+                </p>
+            </div>
+
+            <!-- Orta Sütun: Hızlı Bağlantılar -->
+            <div class="footer-sutun">
+                <h4>Hızlı Bağlantılar</h4>
+                <ul class="footer-link-listesi">
+                    <li><a href="#ana-sayfa">Ana Sayfa</a></li>
+                    <li><a href="#ucus-bilgileri">Uçuş Bilgileri</a></li>
+                    <li><a href="#hizmetler">Hizmetler</a></li>
+                    <li><a href="#ulasim">Otopark &amp; Ulaşım</a></li>
+                </ul>
+            </div>
+
+            <!-- Sağ Sütun: İletişim Bilgileri -->
+            <div class="footer-sutun">
+                <h4>İletişim</h4>
+                <p>Lefkoşa / Kuzey Kıbrıs</p>
+                <p>Çağrı Merkezi: +90 (392) 600 50 00</p>
+                <p>E-posta: info@ercanhavalimani.ornek</p>
+            </div>
+        </div>
+
+        <!-- En Alt Telif / Okul Projesi Satırı -->
+        <div class="footer-alt-satir">
+            <div class="konteyner">
+                <p>&copy; 2026 Ercan Havalimanı (ECN) Uçuş Bilgi Sistemi — Üniversite Web Programlama Projesi</p>
+            </div>
+        </div>
+    </footer>
+
     <script type="module" src="/src/main.js"></script>
 </body>
 </html>
