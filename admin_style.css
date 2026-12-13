@@ -372,9 +372,42 @@ body {
     background-color: #B91C1C;
 }
 
+.buton-ikincil {
+    background-color: var(--renk-zemin);
+    color: var(--renk-lacivert);
+    border: 1px solid var(--renk-kenarlik);
+}
+
+.buton-ikincil:hover {
+    background-color: #E2E8F0;
+}
+
 .buton-kucuk {
     padding: 7px 12px;
     font-size: 13px;
+}
+
+/* Sunucu Tarafı Filtreleme Çubuğu (GET Formu) */
+.filtre-formu {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.5fr auto;
+    gap: 14px;
+    align-items: end;
+    background-color: #F8FAFC;
+    border: 1px solid var(--renk-kenarlik);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 20px;
+}
+
+.filtre-formu .form-grup {
+    margin-bottom: 0;
+}
+
+.filtre-butonlar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .geri-link {
@@ -522,6 +555,10 @@ body {
     .form-izgara {
         grid-template-columns: repeat(2, 1fr);
     }
+
+    .filtre-formu {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
 @media (max-width: 600px) {
@@ -531,6 +568,14 @@ body {
 
     .form-izgara {
         grid-template-columns: 1fr;
+    }
+
+    .filtre-formu {
+        grid-template-columns: 1fr;
+    }
+
+    .filtre-butonlar .buton {
+        flex: 1;
     }
 
     .panel-karti {

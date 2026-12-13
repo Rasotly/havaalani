@@ -57,8 +57,9 @@ function durumRozetSinifi($durum) {
     return 'rozet-kapandi';
 }
 
-// İstatistik hesaplama modülünü dahil et (backend/istatistik.php)
+// İstatistik ve filtreleme modüllerini dahil et (backend/)
 require_once __DIR__ . '/backend/istatistik.php';
+require_once __DIR__ . '/backend/filtre.php';
 
 // Mevcut uçuşları dosyadan oku
 $ucuslar = ucuslariOku($VERI_DOSYASI);
@@ -167,6 +168,21 @@ unset($_SESSION['basari_mesaji'], $_SESSION['hata_mesaji']);
 
 // Özet kartları için uçuş istatistiklerini PHP tarafında hesapla
 $istatistikler = ucusIstatistikleriHesapla($ucuslar);
+
+// URL'den gelen $_GET parametreleriyle sunucu tarafında uçuşları filtrele
+$secili_tur = $_GET['tur'] ?? '';
+$secili_durum = $_GET['durum'] ?? '';
+$arama_metni = trim($_GET['ara'] ?? '');
+
+if (!in_array($secili_tur, $GECERLI_TURLER, true)) {
+    $secili_tur = '';
+}
+if (!in_array($secili_durum, $GECERLI_DURUMLAR, true)) {
+    $secili_durum = '';
+}
+
+$filtre_aktif_mi = ($secili_tur !== '' || $secili_durum !== '' || $arama_metni !== '');
+$filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $arama_metni);
 ?>
 <!DOCTYPE html>
 <html lang="tr">
@@ -337,11 +353,63 @@ $istatistikler = ucusIstatistikleriHesapla($ucuslar);
             </section>
 
             <!-- =========================================================
-                 3. MEVCUT UÇUŞLARI LİSTELEME, GÜNCELLEME VE SİLME TABLOSU
+                 3. MEVCUT UÇUŞLARI FİLTRELEME, LİSTELEME, GÜNCELLEME VE SİLME
                  ========================================================= -->
             <section class="panel-karti">
-                <h2 class="kart-baslik">Mevcut Uçuşlar (<?php echo count($ucuslar); ?>)</h2>
-                <p class="kart-alt-yazi">Sistemde kayıtlı tüm giden ve gelen uçuşların durumunu güncelleyebilir veya silebilirsiniz.</p>
+                <h2 class="kart-baslik">
+                    Mevcut Uçuşlar (<?php echo $filtre_aktif_mi ? count($filtrelenmis_ucuslar) . ' / ' . count($ucuslar) : count($ucuslar); ?>)
+                </h2>
+                <p class="kart-alt-yazi">Sistemde kayıtlı uçuşları tür, durum veya anahtar kelimeye göre filtreleyip yönetebilirsiniz.</p>
+
+                <!-- Sunucu Tarafı Filtreleme Formu (method="GET" -> backend/filtre.php) -->
+                <form method="GET" action="admin.php" class="filtre-formu">
+                    <div class="form-grup">
+                        <label for="filtre-tur">Uçuş Türü</label>
+                        <select id="filtre-tur" name="tur" class="form-kontrol">
+                            <option value="">Tümü</option>
+                            <option value="giden" <?php echo $secili_tur === 'giden' ? 'selected' : ''; ?>>Giden Yolcu</option>
+                            <option value="gelen" <?php echo $secili_tur === 'gelen' ? 'selected' : ''; ?>>Gelen Yolcu</option>
+                        </select>
+                    </div>
+
+                    <div class="form-grup">
+                        <label for="filtre-durum">Durum</label>
+                        <select id="filtre-durum" name="durum" class="form-kontrol">
+                            <option value="">Tümü</option>
+                            <?php foreach ($GECERLI_DURUMLAR as $durum_secenek): ?>
+                                <option
+                                    value="<?php echo htmlspecialchars($durum_secenek, ENT_QUOTES, 'UTF-8'); ?>"
+                                    <?php echo $secili_durum === $durum_secenek ? 'selected' : ''; ?>
+                                >
+                                    <?php echo htmlspecialchars($durum_secenek, ENT_QUOTES, 'UTF-8'); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <div class="form-grup">
+                        <label for="filtre-ara">Arama</label>
+                        <input
+                            type="text"
+                            id="filtre-ara"
+                            name="ara"
+                            class="form-kontrol"
+                            value="<?php echo htmlspecialchars($arama_metni, ENT_QUOTES, 'UTF-8'); ?>"
+                            placeholder="Uçuş no, havayolu veya şehir..."
+                        >
+                    </div>
+
+                    <div class="filtre-butonlar">
+                        <button type="submit" class="buton buton-lacivert">
+                            Filtrele
+                        </button>
+                        <?php if ($filtre_aktif_mi): ?>
+                            <a href="admin.php" class="buton buton-ikincil">
+                                Temizle
+                            </a>
+                        <?php endif; ?>
+                    </div>
+                </form>
 
                 <div class="tablo-sarici">
                     <table class="admin-tablo">
@@ -357,12 +425,14 @@ $istatistikler = ucusIstatistikleriHesapla($ucuslar);
                             </tr>
                         </thead>
                         <tbody>
-                            <?php if (count($ucuslar) === 0): ?>
+                            <?php if (count($filtrelenmis_ucuslar) === 0): ?>
                                 <tr>
-                                    <td colspan="7" class="bos-tablo">Sistemde henüz kayıtlı uçuş bulunmuyor.</td>
+                                    <td colspan="7" class="bos-tablo">
+                                        <?php echo $filtre_aktif_mi ? 'Seçilen filtrelere uygun uçuş bulunamadı.' : 'Sistemde henüz kayıtlı uçuş bulunmuyor.'; ?>
+                                    </td>
                                 </tr>
                             <?php else: ?>
-                                <?php foreach ($ucuslar as $ucus): ?>
+                                <?php foreach ($filtrelenmis_ucuslar as $ucus): ?>
                                     <?php
                                         $ucus_id = $ucus['id'] ?? '';
                                         $ucus_tur = ($ucus['type'] ?? 'giden') === 'gelen' ? 'gelen' : 'giden';

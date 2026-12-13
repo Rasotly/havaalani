@@ -88,5 +88,14 @@
         "city": "Adana (COV)",
         "time": "20:15",
         "status": "İptal"
+    },
+    {
+        "id": "flt_6b1e9a5b16012",
+        "type": "giden",
+        "flightNo": "VF 163",
+        "airline": "Ajet",
+        "city": "Kocaeli",
+        "time": "05:30",
+        "status": "Zamanında"
     }
 ]
