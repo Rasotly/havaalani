@@ -33,6 +33,9 @@ function dbBaglan() {
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
         ]);
 
+        // Mevcut users tablosunda profil sütunları yoksa otomatik ekle (veritabanını sıfırlamaya gerek kalmaz)
+        profilSutunlariniHazirla($pdo);
+
         // İlk açılışta demo yolcu hesabı yoksa ekle (yolcu@ecn.com / 123456)
         demoYolcuHazirla($pdo);
     } catch (PDOException $e) {
@@ -40,6 +43,19 @@ function dbBaglan() {
     }
 
     return $pdo;
+}
+
+/**
+ * Mevcut PostgreSQL users tablosuna telefon, doğum tarihi ve şehir sütunlarını güvenle ekler.
+ */
+function profilSutunlariniHazirla($pdo) {
+    try {
+        $pdo->exec("ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(30) DEFAULT ''");
+        $pdo->exec("ALTER TABLE users ADD COLUMN IF NOT EXISTS birth_date VARCHAR(20) DEFAULT ''");
+        $pdo->exec("ALTER TABLE users ADD COLUMN IF NOT EXISTS city VARCHAR(80) DEFAULT ''");
+    } catch (PDOException $e) {
+        // Tablo henüz oluşturulmadıysa sessizce geç
+    }
 }
 
 /**

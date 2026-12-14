@@ -135,6 +135,9 @@ function dogrulanmisKullaniciyiKaydet($adSoyad, $eposta, $sifreHash, $jsonDosyas
         'name' => $adSoyad,
         'email' => $eposta,
         'password_hash' => $sifreHash,
+        'phone' => '',
+        'birth_date' => '',
+        'city' => '',
         'created_at' => $kayitTarihi
     ];
     $jsonBasarili = jsonKullanicilariKaydet($jsonDosyasi, $jsonKullanicilar);
@@ -185,6 +188,108 @@ function dogrulamaKoduMailGonder($adSoyad, $eposta, $kod, $smtpAyarlari, $yerelL
     }
 
     return false;
+}
+
+// 5. E-POSTA İLE KULLANICI BULMA (PostgreSQL öncelikli, yoksa data/users.json)
+function kullaniciEpostaIleBul($eposta, $jsonDosyasi, $pdo) {
+    if ($pdo !== null) {
+        try {
+            $sorgu = $pdo->prepare(
+                'SELECT id, name, email, password_hash, phone, birth_date, city
+                 FROM users
+                 WHERE LOWER(email) = :email'
+            );
+            $sorgu->execute([':email' => $eposta]);
+            $kayit = $sorgu->fetch();
+            if ($kayit) {
+                return $kayit;
+            }
+        } catch (PDOException $e) {
+            // Veritabanı kapalıysa JSON'dan devam et
+        }
+    }
+
+    $jsonKullanicilar = jsonKullanicilariOku($jsonDosyasi);
+    foreach ($jsonKullanicilar as $k) {
+        if (strtolower(trim($k['email'] ?? '')) === $eposta) {
+            return $k;
+        }
+    }
+
+    return null;
+}
+
+// 6. PROFİL BİLGİLERİNİ GÜNCELLEME (PostgreSQL users + data/users.json)
+function kullaniciProfilGuncelle($eposta, $adSoyad, $telefon, $dogumTarihi, $sehir, $jsonDosyasi, $pdo) {
+    $guncellendi = false;
+
+    if ($pdo !== null) {
+        try {
+            $sorgu = $pdo->prepare(
+                'UPDATE users
+                 SET name = :name, phone = :phone, birth_date = :birth_date, city = :city
+                 WHERE LOWER(email) = :email'
+            );
+            $sorgu->execute([
+                ':name' => $adSoyad,
+                ':phone' => $telefon,
+                ':birth_date' => $dogumTarihi,
+                ':city' => $sehir,
+                ':email' => $eposta
+            ]);
+            if ($sorgu->rowCount() > 0) {
+                $guncellendi = true;
+            }
+        } catch (PDOException $e) {
+            // Veritabanı hatasında JSON güncellemesi denenir
+        }
+    }
+
+    $jsonKullanicilar = jsonKullanicilariOku($jsonDosyasi);
+    foreach ($jsonKullanicilar as &$k) {
+        if (strtolower(trim($k['email'] ?? '')) === $eposta) {
+            $k['name'] = $adSoyad;
+            $k['phone'] = $telefon;
+            $k['birth_date'] = $dogumTarihi;
+            $k['city'] = $sehir;
+            $guncellendi = true;
+            break;
+        }
+    }
+    unset($k);
+    jsonKullanicilariKaydet($jsonDosyasi, $jsonKullanicilar);
+
+    return $guncellendi;
+}
+
+// 7. KULLANICI ŞİFRESİNİ GÜNCELLEME (PostgreSQL users + data/users.json)
+function kullaniciSifreGuncelle($eposta, $yeniHash, $jsonDosyasi, $pdo) {
+    $guncellendi = false;
+
+    if ($pdo !== null) {
+        try {
+            $sorgu = $pdo->prepare('UPDATE users SET password_hash = :hash WHERE LOWER(email) = :email');
+            $sorgu->execute([':hash' => $yeniHash, ':email' => $eposta]);
+            if ($sorgu->rowCount() > 0) {
+                $guncellendi = true;
+            }
+        } catch (PDOException $e) {
+            // JSON yedeğine devam et
+        }
+    }
+
+    $jsonKullanicilar = jsonKullanicilariOku($jsonDosyasi);
+    foreach ($jsonKullanicilar as &$k) {
+        if (strtolower(trim($k['email'] ?? '')) === $eposta) {
+            $k['password_hash'] = $yeniHash;
+            $guncellendi = true;
+            break;
+        }
+    }
+    unset($k);
+    jsonKullanicilariKaydet($jsonDosyasi, $jsonKullanicilar);
+
+    return $guncellendi;
 }
 
 // =====================================================================
@@ -396,30 +501,7 @@ if ($islem === 'login') {
         exit;
     }
 
-    $bulunan_kullanici = null;
-
-    // 1. Önce data/users.json dosyasında ara
-    $jsonKullanicilar = jsonKullanicilariOku($USERS_JSON_DOSYASI);
-    foreach ($jsonKullanicilar as $k) {
-        if (strtolower(trim($k['email'] ?? '')) === $eposta) {
-            $bulunan_kullanici = $k;
-            break;
-        }
-    }
-
-    // 2. JSON'da yoksa PostgreSQL users tablosundan (örn. demo hesap) kontrol et
-    if ($bulunan_kullanici === null && $pdo !== null) {
-        try {
-            $sorgu = $pdo->prepare('SELECT id, name, email, password_hash FROM users WHERE LOWER(email) = :email');
-            $sorgu->execute([':email' => $eposta]);
-            $kayit = $sorgu->fetch();
-            if ($kayit) {
-                $bulunan_kullanici = $kayit;
-            }
-        } catch (PDOException $e) {
-            // Veritabanı kapalıysa sessizce devam et
-        }
-    }
+    $bulunan_kullanici = kullaniciEpostaIleBul($eposta, $USERS_JSON_DOSYASI, $pdo);
 
     if (!$bulunan_kullanici || !password_verify($sifre, $bulunan_kullanici['password_hash'] ?? '')) {
         http_response_code(401);
@@ -427,14 +509,163 @@ if ($islem === 'login') {
         exit;
     }
 
+    $_SESSION['user_email'] = strtolower(trim($bulunan_kullanici['email']));
+
     echo json_encode([
         'ok' => true,
         'user' => [
             'id' => $bulunan_kullanici['id'],
             'name' => $bulunan_kullanici['name'],
-            'email' => $bulunan_kullanici['email']
+            'email' => $bulunan_kullanici['email'],
+            'phone' => $bulunan_kullanici['phone'] ?? '',
+            'birth_date' => $bulunan_kullanici['birth_date'] ?? '',
+            'city' => $bulunan_kullanici['city'] ?? ''
         ]
     ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// =====================================================================
+// ADIM 4: PROFİL BİLGİLERİNİ GETİRME (get_profile)
+// =====================================================================
+if ($islem === 'get_profile') {
+    $eposta = strtolower(trim($_SESSION['user_email'] ?? ($gelen_veri['email'] ?? '')));
+
+    if ($eposta === '') {
+        http_response_code(401);
+        echo json_encode(['ok' => false, 'message' => 'Profil bilgileri için önce giriş yapmalısınız.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $kullanici = kullaniciEpostaIleBul($eposta, $USERS_JSON_DOSYASI, $pdo);
+    if (!$kullanici) {
+        http_response_code(404);
+        echo json_encode(['ok' => false, 'message' => 'Kullanıcı kaydı bulunamadı.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    echo json_encode([
+        'ok' => true,
+        'user' => [
+            'id' => $kullanici['id'],
+            'name' => $kullanici['name'],
+            'email' => $kullanici['email'],
+            'phone' => $kullanici['phone'] ?? '',
+            'birth_date' => $kullanici['birth_date'] ?? '',
+            'city' => $kullanici['city'] ?? ''
+        ]
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// =====================================================================
+// ADIM 5: PROFİL BİLGİLERİNİ GÜNCELLEME (update_profile)
+// =====================================================================
+if ($islem === 'update_profile') {
+    $eposta = strtolower(trim($_SESSION['user_email'] ?? ($gelen_veri['email'] ?? '')));
+    $ad_soyad = trim($gelen_veri['name'] ?? '');
+    $telefon = trim($gelen_veri['phone'] ?? '');
+    $dogum_tarihi = trim($gelen_veri['birth_date'] ?? '');
+    $sehir = trim($gelen_veri['city'] ?? '');
+
+    if ($eposta === '') {
+        http_response_code(401);
+        echo json_encode(['ok' => false, 'message' => 'Profilinizi güncellemek için giriş yapmalısınız.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($ad_soyad === '') {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'message' => 'Ad Soyad alanı boş bırakılamaz.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($telefon !== '' && !preg_match('/^[0-9+\-\s()]{7,25}$/', $telefon)) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'message' => 'Lütfen geçerli bir telefon numarası girin.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $guncellendi = kullaniciProfilGuncelle($eposta, $ad_soyad, $telefon, $dogum_tarihi, $sehir, $USERS_JSON_DOSYASI, $pdo);
+    if (!$guncellendi) {
+        http_response_code(404);
+        echo json_encode(['ok' => false, 'message' => 'Kullanıcı profili güncellenemedi.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $guncel_kullanici = kullaniciEpostaIleBul($eposta, $USERS_JSON_DOSYASI, $pdo);
+
+    echo json_encode([
+        'ok' => true,
+        'message' => 'Profil bilgileriniz başarıyla güncellendi.',
+        'user' => [
+            'id' => $guncel_kullanici['id'],
+            'name' => $guncel_kullanici['name'],
+            'email' => $guncel_kullanici['email'],
+            'phone' => $guncel_kullanici['phone'] ?? '',
+            'birth_date' => $guncel_kullanici['birth_date'] ?? '',
+            'city' => $guncel_kullanici['city'] ?? ''
+        ]
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// =====================================================================
+// ADIM 6: ŞİFRE DEĞİŞTİRME (change_password)
+// =====================================================================
+if ($islem === 'change_password') {
+    $eposta = strtolower(trim($_SESSION['user_email'] ?? ($gelen_veri['email'] ?? '')));
+    $mevcut_sifre = (string) ($gelen_veri['current_password'] ?? '');
+    $yeni_sifre = (string) ($gelen_veri['new_password'] ?? '');
+    $yeni_sifre_tekrar = (string) ($gelen_veri['new_password_confirm'] ?? '');
+
+    if ($eposta === '') {
+        http_response_code(401);
+        echo json_encode(['ok' => false, 'message' => 'Şifre değiştirmek için giriş yapmalısınız.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($mevcut_sifre === '' || $yeni_sifre === '' || $yeni_sifre_tekrar === '') {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'message' => 'Lütfen tüm şifre alanlarını doldurun.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if (strlen($yeni_sifre) < 6) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'message' => 'Yeni şifre en az 6 karakter olmalıdır.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($yeni_sifre !== $yeni_sifre_tekrar) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'message' => 'Yeni şifreler birbiriyle eşleşmiyor.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $kullanici = kullaniciEpostaIleBul($eposta, $USERS_JSON_DOSYASI, $pdo);
+    if (!$kullanici || !password_verify($mevcut_sifre, $kullanici['password_hash'] ?? '')) {
+        http_response_code(401);
+        echo json_encode(['ok' => false, 'message' => 'Mevcut şifreniz hatalı.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $yeni_hash = password_hash($yeni_sifre, PASSWORD_DEFAULT);
+    kullaniciSifreGuncelle($eposta, $yeni_hash, $USERS_JSON_DOSYASI, $pdo);
+
+    echo json_encode([
+        'ok' => true,
+        'message' => 'Şifreniz başarıyla güncellendi.'
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// =====================================================================
+// ADIM 7: ÇIKIŞ YAPMA (logout)
+// =====================================================================
+if ($islem === 'logout') {
+    unset($_SESSION['user_email']);
+    echo json_encode(['ok' => true], JSON_UNESCAPED_UNICODE);
     exit;
 }
 

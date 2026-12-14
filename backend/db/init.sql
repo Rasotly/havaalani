@@ -9,6 +9,9 @@ CREATE TABLE IF NOT EXISTS users (
     name VARCHAR(120) NOT NULL,
     email VARCHAR(160) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
+    phone VARCHAR(30) DEFAULT '',
+    birth_date VARCHAR(20) DEFAULT '',
+    city VARCHAR(80) DEFAULT '',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

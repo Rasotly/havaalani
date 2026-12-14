@@ -498,6 +498,8 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
                                 <th>#ID</th>
                                 <th>Ad Soyad</th>
                                 <th>E-posta</th>
+                                <th>Telefon</th>
+                                <th>Şehir</th>
                                 <th>Kayıt Tarihi</th>
                                 <th>İşlemler</th>
                             </tr>
@@ -505,7 +507,7 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
                         <tbody>
                             <?php if (count($kullanicilar) === 0): ?>
                                 <tr>
-                                    <td colspan="5" class="bos-tablo">Veritabanında henüz kayıtlı yolcu bulunmuyor.</td>
+                                    <td colspan="7" class="bos-tablo">Veritabanında henüz kayıtlı yolcu bulunmuyor.</td>
                                 </tr>
                             <?php else: ?>
                                 <?php foreach ($kullanicilar as $kullanici): ?>
@@ -517,11 +519,15 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
                                                 $kayit_tarihi = date('d.m.Y H:i', $zaman);
                                             }
                                         }
+                                        $telefon = trim($kullanici['phone'] ?? '');
+                                        $sehir = trim($kullanici['city'] ?? '');
                                     ?>
                                     <tr>
                                         <td class="ucus-no">#<?php echo (int) ($kullanici['id'] ?? 0); ?></td>
                                         <td><?php echo htmlspecialchars($kullanici['name'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
                                         <td><?php echo htmlspecialchars($kullanici['email'] ?? '', ENT_QUOTES, 'UTF-8'); ?></td>
+                                        <td><?php echo htmlspecialchars($telefon !== '' ? $telefon : '-', ENT_QUOTES, 'UTF-8'); ?></td>
+                                        <td><?php echo htmlspecialchars($sehir !== '' ? $sehir : '-', ENT_QUOTES, 'UTF-8'); ?></td>
                                         <td><?php echo htmlspecialchars($kayit_tarihi, ENT_QUOTES, 'UTF-8'); ?></td>
                                         <td>
                                             <form

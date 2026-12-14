@@ -19,7 +19,7 @@ function kullanicilariOku() {
 
     try {
         $sorgu = $pdo->query(
-            'SELECT id, name, email, created_at
+            'SELECT id, name, email, phone, city, created_at
              FROM users
              ORDER BY id DESC'
         );

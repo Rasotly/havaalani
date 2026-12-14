@@ -40,15 +40,20 @@
                     Giriş Yap
                 </button>
 
-                <!-- Oturum Açıkken Gösterilen Kullanıcı Bilgisi ve Çıkış Butonu -->
+                <!-- Oturum Açıkken Gösterilen Tıklanabilir Kullanıcı Profili ve Çıkış Butonu -->
                 <div class="kullanici-alani gizli" id="kullanici-alani">
-                    <span class="kullanici-bilgi">
+                    <button
+                        type="button"
+                        class="kullanici-bilgi"
+                        id="profil-ac-buton"
+                        title="Profil Bilgilerini Düzenle"
+                    >
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                             <circle cx="12" cy="7" r="4"/>
                         </svg>
                         <span id="kullanici-selamlama">Merhaba</span>
-                    </span>
+                    </button>
                     <button type="button" class="cikis-buton" id="cikis-buton">
                         Çıkış Yap
                     </button>
@@ -795,6 +800,141 @@
                     Ercan Havalimanı Rehber Sitesi (ercanhavalimani.com) &nearr;
                 </a>
             </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         11. YOLCU PROFİL DÜZENLEME VE ŞİFRE DEĞİŞTİRME MODALI
+         ========================================================= -->
+    <div class="modal-arkaplan gizli" id="profil-modal" role="dialog" aria-modal="true" aria-labelledby="profil-modal-baslik">
+        <div class="modal-kutu">
+            <div class="modal-ust">
+                <h2 class="modal-baslik" id="profil-modal-baslik">Profilimi Düzenle</h2>
+                <button type="button" class="modal-kapat" id="profil-modal-kapat" aria-label="Pencereyi Kapat">
+                    &times;
+                </button>
+            </div>
+
+            <!-- Profil Bilgileri ve Şifre Değiştir Sekmeleri -->
+            <div class="sekme-grubu modal-sekmeler" role="tablist" aria-label="Profil Sekmeleri">
+                <button
+                    type="button"
+                    class="sekme-buton profil-sekme-buton aktif"
+                    data-profil-sekme="bilgiler"
+                    role="tab"
+                    aria-selected="true"
+                >
+                    Profil Bilgileri
+                </button>
+                <button
+                    type="button"
+                    class="sekme-buton profil-sekme-buton"
+                    data-profil-sekme="sifre"
+                    role="tab"
+                    aria-selected="false"
+                >
+                    Şifre Değiştir
+                </button>
+            </div>
+
+            <!-- Profil İşlemleri Mesaj Kutusu -->
+            <div class="auth-mesaj gizli" id="profil-mesaj" role="alert"></div>
+
+            <!-- Sekme 1: Profil Bilgileri Formu -->
+            <form class="auth-form" id="profil-bilgi-formu" novalidate>
+                <div class="form-grup">
+                    <label for="profil-ad">Ad Soyad</label>
+                    <input
+                        type="text"
+                        id="profil-ad"
+                        class="form-input"
+                        placeholder="Örn. Kadir Şeker"
+                        required
+                    >
+                </div>
+
+                <div class="form-grup">
+                    <label for="profil-eposta">E-posta (Değiştirilemez)</label>
+                    <input
+                        type="email"
+                        id="profil-eposta"
+                        class="form-input input-salt-okunur"
+                        readonly
+                    >
+                </div>
+
+                <div class="form-grup">
+                    <label for="profil-telefon">Telefon Numarası</label>
+                    <input
+                        type="tel"
+                        id="profil-telefon"
+                        class="form-input"
+                        placeholder="Örn. +90 533 123 45 67"
+                    >
+                </div>
+
+                <div class="profil-iki-sutun">
+                    <div class="form-grup">
+                        <label for="profil-dogum">Doğum Tarihi</label>
+                        <input
+                            type="date"
+                            id="profil-dogum"
+                            class="form-input"
+                        >
+                    </div>
+
+                    <div class="form-grup">
+                        <label for="profil-sehir">Şehir</label>
+                        <input
+                            type="text"
+                            id="profil-sehir"
+                            class="form-input"
+                            placeholder="Örn. Lefkoşa"
+                        >
+                    </div>
+                </div>
+
+                <button type="submit" class="auth-gonder-buton buton-turuncu" id="profil-kaydet-buton">
+                    Değişiklikleri Kaydet
+                </button>
+            </form>
+
+            <!-- Sekme 2: Şifre Değiştirme Formu -->
+            <form class="auth-form gizli" id="profil-sifre-formu" novalidate>
+                <div class="form-grup">
+                    <label for="profil-mevcut-sifre">Mevcut Şifre</label>
+                    <input
+                        type="password"
+                        id="profil-mevcut-sifre"
+                        class="form-input"
+                        placeholder="Mevcut şifreniz"
+                    >
+                </div>
+
+                <div class="form-grup">
+                    <label for="profil-yeni-sifre">Yeni Şifre</label>
+                    <input
+                        type="password"
+                        id="profil-yeni-sifre"
+                        class="form-input"
+                        placeholder="En az 6 karakter"
+                    >
+                </div>
+
+                <div class="form-grup">
+                    <label for="profil-yeni-sifre-tekrar">Yeni Şifre Tekrar</label>
+                    <input
+                        type="password"
+                        id="profil-yeni-sifre-tekrar"
+                        class="form-input"
+                        placeholder="Yeni şifrenizi tekrar girin"
+                    >
+                </div>
+
+                <button type="submit" class="auth-gonder-buton buton-lacivert" id="profil-sifre-buton">
+                    Şifreyi Güncelle
+                </button>
+            </form>
         </div>
     </div>
 

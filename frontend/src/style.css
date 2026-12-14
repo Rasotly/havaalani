@@ -177,13 +177,21 @@ main {
 .kullanici-bilgi {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     color: var(--renk-lacivert);
     font-size: 14px;
     font-weight: 600;
     background-color: var(--renk-zemin);
+    border: 1px solid transparent;
     padding: 7px 12px;
     border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.kullanici-bilgi:hover {
+    background-color: #FFF7F0;
+    border-color: rgba(232, 119, 34, 0.45);
 }
 
 .kullanici-bilgi svg {
@@ -886,6 +894,19 @@ main {
     cursor: not-allowed;
 }
 
+/* Profil Düzenleme Modalı Ek Stilleri */
+.input-salt-okunur {
+    background-color: var(--renk-zemin);
+    color: var(--renk-yazi-soluk);
+    cursor: not-allowed;
+}
+
+.profil-iki-sutun {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
 /* =====================================================================
    6.5 ULAŞIM BİLGİ MODALI (KIBHAS & TAKSİ TRANSFER)
    ===================================================================== */
@@ -1035,6 +1056,10 @@ main {
     }
 
     .ulasim-bilgi-izgara {
+        grid-template-columns: 1fr;
+    }
+
+    .profil-iki-sutun {
         grid-template-columns: 1fr;
     }
 

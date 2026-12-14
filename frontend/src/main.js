@@ -161,7 +161,14 @@ function aktifKullaniciyiGetir() {
 
 // Giriş yapan kullanıcıyı sayfa yenilense de hatırlanması için localStorage'a yazar
 function aktifKullaniciyiKaydet(kullanici) {
-    const oturumVerisi = { id: kullanici.id, name: kullanici.name, email: kullanici.email };
+    const oturumVerisi = {
+        id: kullanici.id,
+        name: kullanici.name,
+        email: kullanici.email,
+        phone: kullanici.phone || "",
+        birth_date: kullanici.birth_date || "",
+        city: kullanici.city || ""
+    };
     localStorage.setItem(AKTIF_KULLANICI_ANAHTAR, JSON.stringify(oturumVerisi));
 }
 
@@ -719,11 +726,262 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // "Çıkış Yap" butonuna basıldığında aktif oturumu kapat
+    // "Çıkış Yap" butonuna basıldığında hem tarayıcı hem PHP oturumunu kapat
     if (cikisButon) {
         cikisButon.addEventListener("click", () => {
             oturumuTemizle();
             navbarOturumGuncelle();
+            fetch(AUTH_API_URL, {
+                method: "POST",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "logout" })
+            }).catch(() => {});
+        });
+    }
+
+    // =================================================================
+    // YOLCU PROFİL DÜZENLEME VE ŞİFRE DEĞİŞTİRME MODALI
+    // =================================================================
+    const profilAcButon = document.getElementById("profil-ac-buton");
+    const profilModal = document.getElementById("profil-modal");
+    const profilModalKapatButon = document.getElementById("profil-modal-kapat");
+    const profilSekmeButonlari = document.querySelectorAll(".profil-sekme-buton");
+    const profilMesajKutusu = document.getElementById("profil-mesaj");
+
+    const profilBilgiFormu = document.getElementById("profil-bilgi-formu");
+    const profilSifreFormu = document.getElementById("profil-sifre-formu");
+    const profilAdInput = document.getElementById("profil-ad");
+    const profilEpostaInput = document.getElementById("profil-eposta");
+    const profilTelefonInput = document.getElementById("profil-telefon");
+    const profilDogumInput = document.getElementById("profil-dogum");
+    const profilSehirInput = document.getElementById("profil-sehir");
+    const profilKaydetButon = document.getElementById("profil-kaydet-buton");
+
+    const profilMevcutSifreInput = document.getElementById("profil-mevcut-sifre");
+    const profilYeniSifreInput = document.getElementById("profil-yeni-sifre");
+    const profilYeniSifreTekrarInput = document.getElementById("profil-yeni-sifre-tekrar");
+    const profilSifreButon = document.getElementById("profil-sifre-buton");
+
+    function profilMesajGoster(metin, tur) {
+        if (!profilMesajKutusu) return;
+        profilMesajKutusu.textContent = metin;
+        profilMesajKutusu.className = `auth-mesaj ${tur}`;
+    }
+
+    function profilMesajTemizle() {
+        if (!profilMesajKutusu) return;
+        profilMesajKutusu.textContent = "";
+        profilMesajKutusu.className = "auth-mesaj gizli";
+    }
+
+    function profilSekmeDegistir(hedefSekme) {
+        profilMesajTemizle();
+        profilSekmeButonlari.forEach((buton) => {
+            const seciliMi = buton.dataset.profilSekme === hedefSekme;
+            buton.classList.toggle("aktif", seciliMi);
+            buton.setAttribute("aria-selected", seciliMi ? "true" : "false");
+        });
+
+        if (profilBilgiFormu && profilSifreFormu) {
+            profilBilgiFormu.classList.toggle("gizli", hedefSekme !== "bilgiler");
+            profilSifreFormu.classList.toggle("gizli", hedefSekme !== "sifre");
+        }
+    }
+
+    function profilFormunuDoldur(kullanici) {
+        if (!kullanici) return;
+        if (profilAdInput) profilAdInput.value = kullanici.name || "";
+        if (profilEpostaInput) profilEpostaInput.value = kullanici.email || "";
+        if (profilTelefonInput) profilTelefonInput.value = kullanici.phone || "";
+        if (profilDogumInput) profilDogumInput.value = kullanici.birth_date || "";
+        if (profilSehirInput) profilSehirInput.value = kullanici.city || "";
+    }
+
+    // "Merhaba, ..." butonuna basınca profil modalını aç ve güncel veriyi sunucudan çek
+    async function profilModalAc() {
+        const aktif = aktifKullaniciyiGetir();
+        if (!aktif || !profilModal) return;
+
+        profilSekmeDegistir("bilgiler");
+        profilFormunuDoldur(aktif);
+        profilModal.classList.remove("gizli");
+
+        // Sunucudan (PostgreSQL / users.json) en güncel profil bilgilerini tazele
+        try {
+            const yanit = await fetch(AUTH_API_URL, {
+                method: "POST",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "get_profile", email: aktif.email })
+            });
+            const sonuc = await yanit.json();
+            if (yanit.ok && sonuc.ok && sonuc.user) {
+                aktifKullaniciyiKaydet(sonuc.user);
+                profilFormunuDoldur(sonuc.user);
+                navbarOturumGuncelle();
+            }
+        } catch {
+            // Sunucuya ulaşılamazsa mevcut kayıtlı verilerle form açık kalır
+        }
+    }
+
+    function profilModalKapat() {
+        if (!profilModal) return;
+        profilModal.classList.add("gizli");
+        if (profilSifreFormu) profilSifreFormu.reset();
+        profilMesajTemizle();
+    }
+
+    if (profilAcButon) {
+        profilAcButon.addEventListener("click", profilModalAc);
+    }
+
+    if (profilModalKapatButon) {
+        profilModalKapatButon.addEventListener("click", profilModalKapat);
+    }
+
+    if (profilModal) {
+        profilModal.addEventListener("click", (event) => {
+            if (event.target === profilModal) {
+                profilModalKapat();
+            }
+        });
+    }
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && profilModal && !profilModal.classList.contains("gizli")) {
+            profilModalKapat();
+        }
+    });
+
+    profilSekmeButonlari.forEach((buton) => {
+        buton.addEventListener("click", () => {
+            profilSekmeDegistir(buton.dataset.profilSekme);
+        });
+    });
+
+    // Profil Bilgilerini Güncelleme Formu (Ad Soyad, Telefon, Doğum Tarihi, Şehir)
+    if (profilBilgiFormu) {
+        profilBilgiFormu.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const aktif = aktifKullaniciyiGetir();
+            if (!aktif) return;
+
+            const adSoyad = profilAdInput.value.trim();
+            const telefon = profilTelefonInput.value.trim();
+            const dogumTarihi = profilDogumInput.value;
+            const sehir = profilSehirInput.value.trim();
+
+            if (!adSoyad) {
+                profilMesajGoster("Ad Soyad alanı boş bırakılamaz.", "hata");
+                return;
+            }
+
+            if (profilKaydetButon) {
+                profilKaydetButon.disabled = true;
+                profilKaydetButon.textContent = "Kaydediliyor...";
+            }
+
+            try {
+                const yanit = await fetch(AUTH_API_URL, {
+                    method: "POST",
+                    credentials: "include",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        action: "update_profile",
+                        email: aktif.email,
+                        name: adSoyad,
+                        phone: telefon,
+                        birth_date: dogumTarihi,
+                        city: sehir
+                    })
+                });
+
+                const sonuc = await yanit.json();
+                if (!yanit.ok || !sonuc.ok) {
+                    profilMesajGoster(sonuc.message || "Profil güncellenemedi.", "hata");
+                    return;
+                }
+
+                // Navbar selamlamasını ve tarayıcı oturumunu anında güncelle
+                aktifKullaniciyiKaydet(sonuc.user);
+                navbarOturumGuncelle();
+                profilMesajGoster(sonuc.message || "Profil bilgileriniz güncellendi.", "basari");
+            } catch {
+                profilMesajGoster("Sunucuya bağlanılamadı. Docker PHP sunucusunun çalıştığından emin olun.", "hata");
+            } finally {
+                if (profilKaydetButon) {
+                    profilKaydetButon.disabled = false;
+                    profilKaydetButon.textContent = "Değişiklikleri Kaydet";
+                }
+            }
+        });
+    }
+
+    // Şifre Değiştirme Formu
+    if (profilSifreFormu) {
+        profilSifreFormu.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const aktif = aktifKullaniciyiGetir();
+            if (!aktif) return;
+
+            const mevcutSifre = profilMevcutSifreInput.value;
+            const yeniSifre = profilYeniSifreInput.value;
+            const yeniSifreTekrar = profilYeniSifreTekrarInput.value;
+
+            if (!mevcutSifre || !yeniSifre || !yeniSifreTekrar) {
+                profilMesajGoster("Lütfen tüm şifre alanlarını doldurun.", "hata");
+                return;
+            }
+
+            if (yeniSifre.length < 6) {
+                profilMesajGoster("Yeni şifre en az 6 karakter olmalıdır.", "hata");
+                return;
+            }
+
+            if (yeniSifre !== yeniSifreTekrar) {
+                profilMesajGoster("Yeni şifreler birbiriyle eşleşmiyor.", "hata");
+                return;
+            }
+
+            if (profilSifreButon) {
+                profilSifreButon.disabled = true;
+                profilSifreButon.textContent = "Güncelleniyor...";
+            }
+
+            try {
+                const yanit = await fetch(AUTH_API_URL, {
+                    method: "POST",
+                    credentials: "include",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        action: "change_password",
+                        email: aktif.email,
+                        current_password: mevcutSifre,
+                        new_password: yeniSifre,
+                        new_password_confirm: yeniSifreTekrar
+                    })
+                });
+
+                const sonuc = await yanit.json();
+                if (!yanit.ok || !sonuc.ok) {
+                    profilMesajGoster(sonuc.message || "Şifre güncellenemedi.", "hata");
+                    return;
+                }
+
+                profilSifreFormu.reset();
+                profilMesajGoster(sonuc.message || "Şifreniz başarıyla güncellendi.", "basari");
+            } catch {
+                profilMesajGoster("Sunucuya bağlanılamadı. Docker PHP sunucusunun çalıştığından emin olun.", "hata");
+            } finally {
+                if (profilSifreButon) {
+                    profilSifreButon.disabled = false;
+                    profilSifreButon.textContent = "Şifreyi Güncelle";
+                }
+            }
         });
     }
 
