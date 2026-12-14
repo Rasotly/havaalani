@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,9 +13,10 @@
     <link rel="manifest" href="/site.webmanifest">
     <meta name="theme-color" content="#264685">
 </head>
+
 <body>
 
-    <!-- =========================================================
+    <!-- ========================================================
          1. ÜST MENÜ (NAVBAR) VE İKİ RENKLİ KURUMSAL ŞERİT
          ========================================================= -->
     <header class="ust-menu" id="ana-sayfa">
@@ -42,15 +44,12 @@
 
                 <!-- Oturum Açıkken Gösterilen Tıklanabilir Kullanıcı Profili ve Çıkış Butonu -->
                 <div class="kullanici-alani gizli" id="kullanici-alani">
-                    <button
-                        type="button"
-                        class="kullanici-bilgi"
-                        id="profil-ac-buton"
-                        title="Profil Bilgilerini Düzenle"
-                    >
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                            <circle cx="12" cy="7" r="4"/>
+                    <button type="button" class="kullanici-bilgi" id="profil-ac-buton"
+                        title="Profil Bilgilerini Düzenle">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
                         </svg>
                         <span id="kullanici-selamlama">Merhaba</span>
                     </button>
@@ -94,19 +93,16 @@
 
                 <h1>Ercan Havalimanı'na Hoş Geldiniz</h1>
                 <p class="hero-aciklama">
-                    Kuzey Kıbrıs'ın dünyaya açılan modern kapısı. Giden ve gelen uçuşları anlık olarak takip edebilir, hızlıca arama yapabilirsiniz.
+                    Kuzey Kıbrıs'ın dünyaya açılan modern kapısı. Giden ve gelen uçuşları anlık olarak takip edebilir,
+                    hızlıca arama yapabilirsiniz.
                 </p>
 
                 <!-- Hızlı Uçuş Arama Formu -->
                 <form class="arama-formu" id="arama-formu" role="search">
                     <label for="ucus-arama" class="ekran-okuyucu">Uçuş ara</label>
-                    <input
-                        type="text"
-                        id="ucus-arama"
-                        class="arama-kutusu"
+                    <input type="text" id="ucus-arama" class="arama-kutusu"
                         placeholder="Uçuş no, havayolu veya şehir ara (örn. TK961, Pegasus, Istanbul)..."
-                        autocomplete="off"
-                    >
+                        autocomplete="off">
                     <button type="submit" class="arama-butonu" id="arama-butonu">Ara</button>
                 </form>
             </div>
@@ -127,24 +123,12 @@
 
                         <!-- Giden Yolcu ve Gelen Yolcu Sekmeleri -->
                         <div class="sekme-grubu" role="tablist" aria-label="Uçuş Türü Seçimi">
-                            <button
-                                type="button"
-                                class="sekme-buton aktif"
-                                id="sekme-giden"
-                                data-tur="giden"
-                                role="tab"
-                                aria-selected="true"
-                            >
+                            <button type="button" class="sekme-buton aktif" id="sekme-giden" data-tur="giden" role="tab"
+                                aria-selected="true">
                                 Giden Yolcu
                             </button>
-                            <button
-                                type="button"
-                                class="sekme-buton"
-                                id="sekme-gelen"
-                                data-tur="gelen"
-                                role="tab"
-                                aria-selected="false"
-                            >
+                            <button type="button" class="sekme-buton" id="sekme-gelen" data-tur="gelen" role="tab"
+                                aria-selected="false">
                                 Gelen Yolcu
                             </button>
                         </div>
@@ -185,84 +169,73 @@
 
                 <div class="hizmet-kart-izgara">
                     <!-- Kart 1: Otopark & Ulaşım (Tıklanabilir -> Taksi ve KIBHAS Bilgi Modalı) -->
-                    <article
-                        class="hizmet-karti tiklanabilir-kart"
-                        id="ulasim"
-                        role="button"
-                        tabindex="0"
-                        aria-label="Otopark, Taksi ve KIBHAS Ulaşım Detaylarını Aç"
-                    >
+                    <article class="hizmet-karti tiklanabilir-kart" id="ulasim" role="button" tabindex="0"
+                        aria-label="Otopark, Taksi ve KIBHAS Ulaşım Detaylarını Aç">
                         <div class="hizmet-ikon" aria-hidden="true">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="11" width="18" height="7" rx="2"/>
-                                <path d="M5 11l2-5h10l2 5"/>
-                                <circle cx="7.5" cy="18" r="1.5"/>
-                                <circle cx="16.5" cy="18" r="1.5"/>
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="7" rx="2" />
+                                <path d="M5 11l2-5h10l2 5" />
+                                <circle cx="7.5" cy="18" r="1.5" />
+                                <circle cx="16.5" cy="18" r="1.5" />
                             </svg>
                         </div>
                         <h3>Otopark &amp; Ulaşım</h3>
-                        <p>Terminal önü kapalı otopark, 7/24 taksi / otel transferi ve KIBHAS şehir servisleriyle kolay ulaşım sağlayın.</p>
+                        <p>Terminal önü kapalı otopark, 7/24 taksi / otel transferi ve KIBHAS şehir servisleriyle kolay
+                            ulaşım sağlayın.</p>
                         <span class="kart-detay-link">KIBHAS &amp; Taksi Bilgileri &rarr;</span>
                     </article>
 
                     <!-- Kart 2: Yeme & İçme (Tıklanabilir -> Kafe, Restoran & Duty Free Modalı) -->
-                    <article
-                        class="hizmet-karti tiklanabilir-kart"
-                        id="yeme-icme-kart"
-                        role="button"
-                        tabindex="0"
-                        aria-label="Yeme, İçme ve Duty Free Detaylarını Aç"
-                    >
+                    <article class="hizmet-karti tiklanabilir-kart" id="yeme-icme-kart" role="button" tabindex="0"
+                        aria-label="Yeme, İçme ve Duty Free Detaylarını Aç">
                         <div class="hizmet-ikon" aria-hidden="true">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M18 8h1a4 4 0 0 1 0 8h-1"/>
-                                <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/>
-                                <line x1="6" y1="2" x2="6" y2="4"/>
-                                <line x1="10" y1="2" x2="10" y2="4"/>
-                                <line x1="14" y1="2" x2="14" y2="4"/>
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 8h1a4 4 0 0 1 0 8h-1" />
+                                <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z" />
+                                <line x1="6" y1="2" x2="6" y2="4" />
+                                <line x1="10" y1="2" x2="10" y2="4" />
+                                <line x1="14" y1="2" x2="14" y2="4" />
                             </svg>
                         </div>
                         <h3>Yeme &amp; İçme</h3>
-                        <p>Terminal önü ve pasaport sonrası kafe, restoranlar ile Kaner Duty Free mağazalarını keşfedin.</p>
+                        <p>Terminal önü ve pasaport sonrası kafe, restoranlar ile Kaner Duty Free mağazalarını keşfedin.
+                        </p>
                         <span class="kart-detay-link">Kafe, Restoran &amp; Duty Free &rarr;</span>
                     </article>
 
                     <!-- Kart 3: Yolcu Hizmetleri (Tıklanabilir -> VIP, Wi-Fi & Kayıp Eşya Modalı) -->
-                    <article
-                        class="hizmet-karti tiklanabilir-kart"
-                        id="yolcu-hizmetleri-kart"
-                        role="button"
-                        tabindex="0"
-                        aria-label="Yolcu Hizmetleri ve Kayıp Eşya Detaylarını Aç"
-                    >
+                    <article class="hizmet-karti tiklanabilir-kart" id="yolcu-hizmetleri-kart" role="button"
+                        tabindex="0" aria-label="Yolcu Hizmetleri ve Kayıp Eşya Detaylarını Aç">
                         <div class="hizmet-ikon" aria-hidden="true">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="4" y="7" width="16" height="13" rx="2"/>
-                                <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                                <line x1="9" y1="11" x2="9" y2="16"/>
-                                <line x1="15" y1="11" x2="15" y2="16"/>
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="7" width="16" height="13" rx="2" />
+                                <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                <line x1="9" y1="11" x2="9" y2="16" />
+                                <line x1="15" y1="11" x2="15" y2="16" />
                             </svg>
                         </div>
                         <h3>Yolcu Hizmetleri</h3>
-                        <p>VIP/Lounge salonları, kablosuz Wi-Fi, 24 saat ilk yardım, bagaj sarma ve kayıp eşya birimi bilgileri.</p>
+                        <p>VIP/Lounge salonları, kablosuz Wi-Fi, 24 saat ilk yardım, bagaj sarma ve kayıp eşya birimi
+                            bilgileri.</p>
                         <span class="kart-detay-link">Yolcu Rehberi &amp; Kayıp Eşya &rarr;</span>
                     </article>
 
                     <!-- Kart 4: İletişim & Danışma (Tıklanabilir -> Telefonlar & Havayolu Ofisleri Modalı) -->
-                    <article
-                        class="hizmet-karti tiklanabilir-kart"
-                        id="iletisim-danisma-kart"
-                        role="button"
-                        tabindex="0"
-                        aria-label="İletişim, Danışma ve Havayolu Ofisleri Detaylarını Aç"
-                    >
+                    <article class="hizmet-karti tiklanabilir-kart" id="iletisim-danisma-kart" role="button"
+                        tabindex="0" aria-label="İletişim, Danışma ve Havayolu Ofisleri Detaylarını Aç">
                         <div class="hizmet-ikon" aria-hidden="true">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                             </svg>
                         </div>
                         <h3>İletişim &amp; Danışma</h3>
-                        <p>7/24 havalimanı danışma hattı, acil numaralar, kayıp eşya birimi ve havayolu ofis iletişimleri.</p>
+                        <p>7/24 havalimanı danışma hattı, acil numaralar, kayıp eşya birimi ve havayolu ofis
+                            iletişimleri.</p>
                         <span class="kart-detay-link">Telefonlar &amp; Birimler &rarr;</span>
                     </article>
                 </div>
@@ -279,7 +252,8 @@
             <div class="footer-sutun">
                 <h3>Ercan Havalimanı (ECN)</h3>
                 <p>
-                    Kuzey Kıbrıs Türk Cumhuriyeti'nin uluslararası havalimanı olan Ercan Havalimanı, güvenli ve konforlu seyahat deneyimi sunmaktadır.
+                    Kuzey Kıbrıs Türk Cumhuriyeti'nin uluslararası havalimanı olan Ercan Havalimanı, güvenli ve konforlu
+                    seyahat deneyimi sunmaktadır.
                 </p>
             </div>
 
@@ -291,7 +265,8 @@
                     <li><a href="#ucus-bilgileri">Uçuş Bilgileri</a></li>
                     <li><a href="#hizmetler">Hizmetler</a></li>
                     <li><a href="#ulasim">Otopark &amp; Ulaşım</a></li>
-                    <li><a href="http://localhost:8080/backend/admin/login.php" id="admin-paneli-link">Admin Paneli</a></li>
+                    <li><a href="http://localhost:8080/backend/admin/login.php" id="admin-paneli-link">Admin Paneli</a>
+                    </li>
                 </ul>
             </div>
 
@@ -327,24 +302,12 @@
 
             <!-- Giriş Yap ve Kayıt Ol Sekmeleri -->
             <div class="sekme-grubu modal-sekmeler" role="tablist" aria-label="Hesap İşlemi Seçimi">
-                <button
-                    type="button"
-                    class="sekme-buton auth-sekme-buton aktif"
-                    id="auth-sekme-giris"
-                    data-auth-sekme="giris"
-                    role="tab"
-                    aria-selected="true"
-                >
+                <button type="button" class="sekme-buton auth-sekme-buton aktif" id="auth-sekme-giris"
+                    data-auth-sekme="giris" role="tab" aria-selected="true">
                     Giriş Yap
                 </button>
-                <button
-                    type="button"
-                    class="sekme-buton auth-sekme-buton"
-                    id="auth-sekme-kayit"
-                    data-auth-sekme="kayit"
-                    role="tab"
-                    aria-selected="false"
-                >
+                <button type="button" class="sekme-buton auth-sekme-buton" id="auth-sekme-kayit" data-auth-sekme="kayit"
+                    role="tab" aria-selected="false">
                     Kayıt Ol
                 </button>
             </div>
@@ -356,35 +319,22 @@
             <form class="auth-form" id="giris-formu" novalidate>
                 <div class="form-grup">
                     <label for="giris-eposta">E-posta</label>
-                    <input
-                        type="email"
-                        id="giris-eposta"
-                        class="form-input"
-                        placeholder="ornek@ecn.com"
-                        autocomplete="email"
-                    >
+                    <input type="email" id="giris-eposta" class="form-input" placeholder="ornek@ecn.com"
+                        autocomplete="email">
                 </div>
 
                 <div class="form-grup">
                     <label for="giris-sifre">Şifre</label>
                     <div class="sifre-alani">
-                        <input
-                            type="password"
-                            id="giris-sifre"
-                            class="form-input"
-                            placeholder="Şifrenizi girin"
-                            autocomplete="current-password"
-                        >
+                        <input type="password" id="giris-sifre" class="form-input" placeholder="Şifrenizi girin"
+                            autocomplete="current-password">
                         <!-- Şifreyi Göster / Gizle Göz İkonu Butonu -->
-                        <button
-                            type="button"
-                            class="sifre-goster-buton"
-                            id="sifre-goster-buton"
-                            aria-label="Şifreyi Göster"
-                        >
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                                <circle cx="12" cy="12" r="3"/>
+                        <button type="button" class="sifre-goster-buton" id="sifre-goster-buton"
+                            aria-label="Şifreyi Göster">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                <circle cx="12" cy="12" r="3" />
                             </svg>
                         </button>
                     </div>
@@ -404,46 +354,26 @@
             <form class="auth-form gizli" id="kayit-formu" novalidate>
                 <div class="form-grup">
                     <label for="kayit-ad">Ad Soyad</label>
-                    <input
-                        type="text"
-                        id="kayit-ad"
-                        class="form-input"
-                        placeholder="Örn. Ahmet Yılmaz"
-                        autocomplete="name"
-                    >
+                    <input type="text" id="kayit-ad" class="form-input" placeholder="Örn. Ahmet Yılmaz"
+                        autocomplete="name">
                 </div>
 
                 <div class="form-grup">
                     <label for="kayit-eposta">E-posta</label>
-                    <input
-                        type="email"
-                        id="kayit-eposta"
-                        class="form-input"
-                        placeholder="ornek@ecn.com"
-                        autocomplete="email"
-                    >
+                    <input type="email" id="kayit-eposta" class="form-input" placeholder="ornek@ecn.com"
+                        autocomplete="email">
                 </div>
 
                 <div class="form-grup">
                     <label for="kayit-sifre">Şifre</label>
-                    <input
-                        type="password"
-                        id="kayit-sifre"
-                        class="form-input"
-                        placeholder="En az 6 karakter"
-                        autocomplete="new-password"
-                    >
+                    <input type="password" id="kayit-sifre" class="form-input" placeholder="En az 6 karakter"
+                        autocomplete="new-password">
                 </div>
 
                 <div class="form-grup">
                     <label for="kayit-sifre-tekrar">Şifre Tekrar</label>
-                    <input
-                        type="password"
-                        id="kayit-sifre-tekrar"
-                        class="form-input"
-                        placeholder="Şifrenizi tekrar girin"
-                        autocomplete="new-password"
-                    >
+                    <input type="password" id="kayit-sifre-tekrar" class="form-input"
+                        placeholder="Şifrenizi tekrar girin" autocomplete="new-password">
                 </div>
 
                 <button type="submit" class="auth-gonder-buton buton-turuncu" id="kayit-gonder-buton">
@@ -459,15 +389,8 @@
 
                 <div class="form-grup">
                     <label for="dogrulama-kodu">6 Haneli Doğrulama Kodu</label>
-                    <input
-                        type="text"
-                        id="dogrulama-kodu"
-                        class="form-input kod-input"
-                        placeholder="000000"
-                        maxlength="6"
-                        inputmode="numeric"
-                        autocomplete="one-time-code"
-                    >
+                    <input type="text" id="dogrulama-kodu" class="form-input kod-input" placeholder="000000"
+                        maxlength="6" inputmode="numeric" autocomplete="one-time-code">
                 </div>
 
                 <button type="submit" class="auth-gonder-buton buton-turuncu" id="dogrulama-onayla-buton">
@@ -489,7 +412,8 @@
     <!-- =========================================================
          7. ULAŞIM BİLGİ MODALI (KIBHAS SERVİSİ & TAKSİ TRANSFER)
          ========================================================= -->
-    <div class="modal-arkaplan gizli" id="ulasim-modal" role="dialog" aria-modal="true" aria-labelledby="ulasim-modal-baslik">
+    <div class="modal-arkaplan gizli" id="ulasim-modal" role="dialog" aria-modal="true"
+        aria-labelledby="ulasim-modal-baslik">
         <div class="modal-kutu modal-kutu-genis">
             <!-- Modal Üst Satırı -->
             <div class="modal-ust">
@@ -501,22 +425,12 @@
 
             <!-- KIBHAS ve Taksi Transfer Sekmeleri -->
             <div class="sekme-grubu modal-sekmeler" role="tablist" aria-label="Ulaşım Seçenekleri">
-                <button
-                    type="button"
-                    class="sekme-buton hizmet-sekme-buton aktif"
-                    data-hedef-panel="ulasim-panel-kibhas"
-                    role="tab"
-                    aria-selected="true"
-                >
+                <button type="button" class="sekme-buton hizmet-sekme-buton aktif"
+                    data-hedef-panel="ulasim-panel-kibhas" role="tab" aria-selected="true">
                     KIBHAS Servisi
                 </button>
-                <button
-                    type="button"
-                    class="sekme-buton hizmet-sekme-buton"
-                    data-hedef-panel="ulasim-panel-taksi"
-                    role="tab"
-                    aria-selected="false"
-                >
+                <button type="button" class="sekme-buton hizmet-sekme-buton" data-hedef-panel="ulasim-panel-taksi"
+                    role="tab" aria-selected="false">
                     Taksi &amp; Otel Transfer
                 </button>
             </div>
@@ -524,7 +438,8 @@
             <!-- Sekme 1: KIBHAS Havalimanı Servisi -->
             <div class="ulasim-icerik hizmet-panel" id="ulasim-panel-kibhas">
                 <p class="ulasim-aciklama">
-                    <strong>KIBHAS (Kıbrıs Havaalanı Servisleri)</strong> ile Ercan Havalimanı terminal çıkışından KKTC'nin tüm ana şehir merkezlerine düzenli ve ekonomik otobüs seferleriyle ulaşabilirsiniz.
+                    <strong>KIBHAS (Kıbrıs Havaalanı Servisleri)</strong> ile Ercan Havalimanı terminal çıkışından
+                    KKTC'nin tüm ana şehir merkezlerine düzenli ve ekonomik otobüs seferleriyle ulaşabilirsiniz.
                 </p>
 
                 <!-- Bilet Fiyatı ve Özet Bilgiler -->
@@ -549,12 +464,8 @@
                     </ul>
                 </div>
 
-                <a
-                    href="https://kibhas.org"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="auth-gonder-buton buton-turuncu ulasim-link-buton"
-                >
+                <a href="https://kibhas.org" target="_blank" rel="noopener noreferrer"
+                    class="auth-gonder-buton buton-turuncu ulasim-link-buton">
                     KIBHAS Resmi Sitesi &amp; Sefer Saatleri (kibhas.org) &nearr;
                 </a>
             </div>
@@ -562,14 +473,18 @@
             <!-- Sekme 2: Taksi & Otel Transfer -->
             <div class="ulasim-icerik hizmet-panel gizli" id="ulasim-panel-taksi">
                 <p class="ulasim-aciklama">
-                    Kıbrıs tatiliniz veya iş seyahatiniz için <strong>Ercan Havalimanı 7/24 Taksi ve Otel Transfer</strong> hizmetiyle terminal kapısından doğrudan kalacağınız otele veya adrese konforlu ulaşım sağlayabilirsiniz.
+                    Kıbrıs tatiliniz veya iş seyahatiniz için <strong>Ercan Havalimanı 7/24 Taksi ve Otel
+                        Transfer</strong> hizmetiyle terminal kapısından doğrudan kalacağınız otele veya adrese konforlu
+                    ulaşım sağlayabilirsiniz.
                 </p>
 
                 <div class="ulasim-liste-kutu">
                     <h4>Taksi &amp; Transfer Hizmet Özellikleri</h4>
                     <ul class="ulasim-liste">
-                        <li><strong>7/24 Kesintisiz Hizmet:</strong> Gece ve gündüz tüm uçuş iniş saatlerinde terminal önünde hazır araçlar.</li>
-                        <li><strong>Özel Otel Transferi:</strong> Önceden rezervasyon ile havalimanında şoför karşılama ve doğrudan adrese ulaşım.</li>
+                        <li><strong>7/24 Kesintisiz Hizmet:</strong> Gece ve gündüz tüm uçuş iniş saatlerinde terminal
+                            önünde hazır araçlar.</li>
+                        <li><strong>Özel Otel Transferi:</strong> Önceden rezervasyon ile havalimanında şoför karşılama
+                            ve doğrudan adrese ulaşım.</li>
                         <li><strong>Taksi Danışma Hattı:</strong> +90 (392) 600 50 00</li>
                     </ul>
                 </div>
@@ -578,7 +493,9 @@
                 <div class="ulasim-not-kutu">
                     <strong>KKTC'ye Seyahatinizden Önce Bilginiz Olsun:</strong>
                     <p>
-                        Giriş için yeni tip çipli T.C. kimlik kartı (tüm yaşlar için fotoğraflı) veya pasaport gereklidir; ehliyet geçersizdir. Telefonunuzu kullanabilmek için gelmeden önce GSM operatörünüzden Roaming / KKTC paketinizi açtırmayı unutmayın.
+                        Giriş için yeni tip çipli T.C. kimlik kartı (tüm yaşlar için fotoğraflı) veya pasaport
+                        gereklidir; ehliyet geçersizdir. Telefonunuzu kullanabilmek için gelmeden önce GSM
+                        operatörünüzden Roaming / KKTC paketinizi açtırmayı unutmayın.
                     </p>
                 </div>
             </div>
@@ -588,7 +505,8 @@
     <!-- =========================================================
          8. YEME & İÇME VE DUTY FREE MODALI
          ========================================================= -->
-    <div class="modal-arkaplan gizli" id="yeme-icme-modal" role="dialog" aria-modal="true" aria-labelledby="yeme-modal-baslik">
+    <div class="modal-arkaplan gizli" id="yeme-icme-modal" role="dialog" aria-modal="true"
+        aria-labelledby="yeme-modal-baslik">
         <div class="modal-kutu modal-kutu-genis">
             <div class="modal-ust">
                 <h2 class="modal-baslik" id="yeme-modal-baslik">Yeme &amp; İçme ve Duty Free</h2>
@@ -596,22 +514,12 @@
             </div>
 
             <div class="sekme-grubu modal-sekmeler" role="tablist" aria-label="Yeme İçme Bölümleri">
-                <button
-                    type="button"
-                    class="sekme-buton hizmet-sekme-buton aktif"
-                    data-hedef-panel="yeme-panel-kafe"
-                    role="tab"
-                    aria-selected="true"
-                >
+                <button type="button" class="sekme-buton hizmet-sekme-buton aktif" data-hedef-panel="yeme-panel-kafe"
+                    role="tab" aria-selected="true">
                     Kafe &amp; Restoranlar
                 </button>
-                <button
-                    type="button"
-                    class="sekme-buton hizmet-sekme-buton"
-                    data-hedef-panel="yeme-panel-dutyfree"
-                    role="tab"
-                    aria-selected="false"
-                >
+                <button type="button" class="sekme-buton hizmet-sekme-buton" data-hedef-panel="yeme-panel-dutyfree"
+                    role="tab" aria-selected="false">
                     Duty Free Mağazaları
                 </button>
             </div>
@@ -619,7 +527,8 @@
             <!-- Sekme 1: Kafe & Restoranlar -->
             <div class="ulasim-icerik hizmet-panel" id="yeme-panel-kafe">
                 <p class="ulasim-aciklama">
-                    Ercan Havalimanı'nda hem Kıbrıs'a özgü yerel lezzetleri hem de uluslararası kafe ve fast-food markalarını terminalin farklı bölümlerinde bulabilirsiniz.
+                    Ercan Havalimanı'nda hem Kıbrıs'a özgü yerel lezzetleri hem de uluslararası kafe ve fast-food
+                    markalarını terminalin farklı bölümlerinde bulabilirsiniz.
                 </p>
 
                 <div class="ulasim-liste-kutu">
@@ -627,27 +536,32 @@
                     <ul class="ulasim-liste">
                         <li><strong>Terminal Önü:</strong> Cafe Wings, Gelincik Cafe</li>
                         <li><strong>Giden Yolcu Holü:</strong> Simit Sarayı, Kıbrıs'ın Tadı (yerel ürünler)</li>
-                        <li><strong>Pasaport Kontrol Sonrası:</strong> Burger City / Burger King, Gloria Jean's Coffees, Rioverde Coffee, Seval Cafe, Efes Bar</li>
+                        <li><strong>Pasaport Kontrol Sonrası:</strong> Burger City / Burger King, Gloria Jean's Coffees,
+                            Rioverde Coffee, Seval Cafe, Efes Bar</li>
                     </ul>
                 </div>
 
                 <div class="ulasim-not-kutu">
                     <strong>Çalışma Saatleri:</strong>
-                    <p>Terminal genelindeki ana kafe ve restoranlar uçuş saatlerine paralel olarak 7/24 hizmet vermektedir.</p>
+                    <p>Terminal genelindeki ana kafe ve restoranlar uçuş saatlerine paralel olarak 7/24 hizmet
+                        vermektedir.</p>
                 </div>
             </div>
 
             <!-- Sekme 2: Duty Free -->
             <div class="ulasim-icerik hizmet-panel gizli" id="yeme-panel-dutyfree">
                 <p class="ulasim-aciklama">
-                    Ercan Havalimanı gümrüksüz satış mağazaları <strong>Kaner Duty Free</strong> tarafından işletilmekte olup geliş ve gidiş yolcularına geniş ürün yelpazesi sunmaktadır.
+                    Ercan Havalimanı gümrüksüz satış mağazaları <strong>Kaner Duty Free</strong> tarafından işletilmekte
+                    olup geliş ve gidiş yolcularına geniş ürün yelpazesi sunmaktadır.
                 </p>
 
                 <div class="ulasim-liste-kutu">
                     <h4>Mağaza Konumları</h4>
                     <ul class="ulasim-liste">
-                        <li><strong>Giden Yolcu (Pasaport Sonrası):</strong> Kaner Duty Free ve Last Minute Duty Free (parfüm, kozmetik, çikolata, elektronik, seyahat aksesuarları).</li>
-                        <li><strong>Gelen Yolcu Holü:</strong> Bagaj alım ve pasaport kontrolü sonrasında Kaner Duty Free ve Airport Market.</li>
+                        <li><strong>Giden Yolcu (Pasaport Sonrası):</strong> Kaner Duty Free ve Last Minute Duty Free
+                            (parfüm, kozmetik, çikolata, elektronik, seyahat aksesuarları).</li>
+                        <li><strong>Gelen Yolcu Holü:</strong> Bagaj alım ve pasaport kontrolü sonrasında Kaner Duty
+                            Free ve Airport Market.</li>
                     </ul>
                 </div>
             </div>
@@ -657,7 +571,8 @@
     <!-- =========================================================
          9. YOLCU HİZMETLERİ VE KAYIP EŞYA MODALI
          ========================================================= -->
-    <div class="modal-arkaplan gizli" id="yolcu-hizmetleri-modal" role="dialog" aria-modal="true" aria-labelledby="yolcu-modal-baslik">
+    <div class="modal-arkaplan gizli" id="yolcu-hizmetleri-modal" role="dialog" aria-modal="true"
+        aria-labelledby="yolcu-modal-baslik">
         <div class="modal-kutu modal-kutu-genis">
             <div class="modal-ust">
                 <h2 class="modal-baslik" id="yolcu-modal-baslik">Yolcu Rehberi &amp; Hizmetler</h2>
@@ -665,22 +580,12 @@
             </div>
 
             <div class="sekme-grubu modal-sekmeler" role="tablist" aria-label="Yolcu Hizmetleri Bölümleri">
-                <button
-                    type="button"
-                    class="sekme-buton hizmet-sekme-buton aktif"
-                    data-hedef-panel="yolcu-panel-genel"
-                    role="tab"
-                    aria-selected="true"
-                >
+                <button type="button" class="sekme-buton hizmet-sekme-buton aktif" data-hedef-panel="yolcu-panel-genel"
+                    role="tab" aria-selected="true">
                     Terminal Hizmetleri
                 </button>
-                <button
-                    type="button"
-                    class="sekme-buton hizmet-sekme-buton"
-                    data-hedef-panel="yolcu-panel-bagaj"
-                    role="tab"
-                    aria-selected="false"
-                >
+                <button type="button" class="sekme-buton hizmet-sekme-buton" data-hedef-panel="yolcu-panel-bagaj"
+                    role="tab" aria-selected="false">
                     Bagaj &amp; Kayıp Eşya
                 </button>
             </div>
@@ -688,16 +593,21 @@
             <!-- Sekme 1: Terminal Hizmetleri -->
             <div class="ulasim-icerik hizmet-panel" id="yolcu-panel-genel">
                 <p class="ulasim-aciklama">
-                    Ercan Havalimanı terminalinde yolculuğunuzu konforlu ve güvenli kılan tüm temel yolcu olanakları gün boyu sunulmaktadır.
+                    Ercan Havalimanı terminalinde yolculuğunuzu konforlu ve güvenli kılan tüm temel yolcu olanakları gün
+                    boyu sunulmaktadır.
                 </p>
 
                 <div class="ulasim-liste-kutu">
                     <h4>Sunulan Temel Hizmetler</h4>
                     <ul class="ulasim-liste">
-                        <li><strong>VIP &amp; Özel Yolcu Salonları (Lounge):</strong> Uçuş öncesi dinlenme alanları ve protokol VIP terminali.</li>
-                        <li><strong>Kablosuz İnternet (Wi-Fi):</strong> Terminal genelinde yüksek hızlı kablosuz internet erişimi.</li>
-                        <li><strong>24 Saat İlk Yardım:</strong> Acil sağlık durumları için kesintisiz hizmet veren sağlık noktası.</li>
-                        <li><strong>Özel Gereksinimli Yolcular:</strong> Yaşlı, hasta ve engelli yolcular için tekerlekli sandalye ve refakatçi desteği.</li>
+                        <li><strong>VIP &amp; Özel Yolcu Salonları (Lounge):</strong> Uçuş öncesi dinlenme alanları ve
+                            protokol VIP terminali.</li>
+                        <li><strong>Kablosuz İnternet (Wi-Fi):</strong> Terminal genelinde yüksek hızlı kablosuz
+                            internet erişimi.</li>
+                        <li><strong>24 Saat İlk Yardım:</strong> Acil sağlık durumları için kesintisiz hizmet veren
+                            sağlık noktası.</li>
+                        <li><strong>Özel Gereksinimli Yolcular:</strong> Yaşlı, hasta ve engelli yolcular için
+                            tekerlekli sandalye ve refakatçi desteği.</li>
                     </ul>
                 </div>
             </div>
@@ -705,15 +615,19 @@
             <!-- Sekme 2: Bagaj & Kayıp Eşya -->
             <div class="ulasim-icerik hizmet-panel gizli" id="yolcu-panel-bagaj">
                 <p class="ulasim-aciklama">
-                    Kayıp veya hasarlı bagaj durumlarında gümrüklü sahadan ayrılmadan ilgili yer hizmetleri kontuarına başvurmanız önemlidir.
+                    Kayıp veya hasarlı bagaj durumlarında gümrüklü sahadan ayrılmadan ilgili yer hizmetleri kontuarına
+                    başvurmanız önemlidir.
                 </p>
 
                 <div class="ulasim-liste-kutu">
                     <h4>Bagaj İşlemleri</h4>
                     <ul class="ulasim-liste">
-                        <li><strong>Kayıp Bagaj (PIR):</strong> Bagajınız banttan çıkmazsa salondan çıkmadan <em>Lost Baggage</em> kontuarına başvurup PIR (Bagaj Aksaklık Raporu) düzenletin.</li>
-                        <li><strong>Hasarlı Bagaj:</strong> Uçuşta zarar gören bagajlar için havalimanından ayrılmadan tutanak tutturulmalıdır.</li>
-                        <li><strong>Bagaj Sarma Ünitesi:</strong> Giden yolcu salonunda bagajlarınızı koruyucu filmle sardırabilirsiniz.</li>
+                        <li><strong>Kayıp Bagaj (PIR):</strong> Bagajınız banttan çıkmazsa salondan çıkmadan <em>Lost
+                                Baggage</em> kontuarına başvurup PIR (Bagaj Aksaklık Raporu) düzenletin.</li>
+                        <li><strong>Hasarlı Bagaj:</strong> Uçuşta zarar gören bagajlar için havalimanından ayrılmadan
+                            tutanak tutturulmalıdır.</li>
+                        <li><strong>Bagaj Sarma Ünitesi:</strong> Giden yolcu salonunda bagajlarınızı koruyucu filmle
+                            sardırabilirsiniz.</li>
                     </ul>
                 </div>
 
@@ -728,7 +642,8 @@
     <!-- =========================================================
          10. İLETİŞİM & DANIŞMA MODALI
          ========================================================= -->
-    <div class="modal-arkaplan gizli" id="iletisim-danisma-modal" role="dialog" aria-modal="true" aria-labelledby="iletisim-modal-baslik">
+    <div class="modal-arkaplan gizli" id="iletisim-danisma-modal" role="dialog" aria-modal="true"
+        aria-labelledby="iletisim-modal-baslik">
         <div class="modal-kutu modal-kutu-genis">
             <div class="modal-ust">
                 <h2 class="modal-baslik" id="iletisim-modal-baslik">İletişim &amp; Danışma</h2>
@@ -736,22 +651,12 @@
             </div>
 
             <div class="sekme-grubu modal-sekmeler" role="tablist" aria-label="İletişim Bölümleri">
-                <button
-                    type="button"
-                    class="sekme-buton hizmet-sekme-buton aktif"
-                    data-hedef-panel="iletisim-panel-genel"
-                    role="tab"
-                    aria-selected="true"
-                >
+                <button type="button" class="sekme-buton hizmet-sekme-buton aktif"
+                    data-hedef-panel="iletisim-panel-genel" role="tab" aria-selected="true">
                     Danışma &amp; Acil
                 </button>
-                <button
-                    type="button"
-                    class="sekme-buton hizmet-sekme-buton"
-                    data-hedef-panel="iletisim-panel-havayollari"
-                    role="tab"
-                    aria-selected="false"
-                >
+                <button type="button" class="sekme-buton hizmet-sekme-buton"
+                    data-hedef-panel="iletisim-panel-havayollari" role="tab" aria-selected="false">
                     Havayolu Ofisleri
                 </button>
             </div>
@@ -791,12 +696,8 @@
                     </ul>
                 </div>
 
-                <a
-                    href="https://www.ercanhavalimani.com/ucus-bilgileri"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="auth-gonder-buton buton-lacivert ulasim-link-buton"
-                >
+                <a href="https://www.ercanhavalimani.com/ucus-bilgileri" target="_blank" rel="noopener noreferrer"
+                    class="auth-gonder-buton buton-lacivert ulasim-link-buton">
                     Ercan Havalimanı Rehber Sitesi (ercanhavalimani.com) &nearr;
                 </a>
             </div>
@@ -806,7 +707,8 @@
     <!-- =========================================================
          11. YOLCU PROFİL DÜZENLEME VE ŞİFRE DEĞİŞTİRME MODALI
          ========================================================= -->
-    <div class="modal-arkaplan gizli" id="profil-modal" role="dialog" aria-modal="true" aria-labelledby="profil-modal-baslik">
+    <div class="modal-arkaplan gizli" id="profil-modal" role="dialog" aria-modal="true"
+        aria-labelledby="profil-modal-baslik">
         <div class="modal-kutu">
             <div class="modal-ust">
                 <h2 class="modal-baslik" id="profil-modal-baslik">Profilimi Düzenle</h2>
@@ -817,22 +719,12 @@
 
             <!-- Profil Bilgileri ve Şifre Değiştir Sekmeleri -->
             <div class="sekme-grubu modal-sekmeler" role="tablist" aria-label="Profil Sekmeleri">
-                <button
-                    type="button"
-                    class="sekme-buton profil-sekme-buton aktif"
-                    data-profil-sekme="bilgiler"
-                    role="tab"
-                    aria-selected="true"
-                >
+                <button type="button" class="sekme-buton profil-sekme-buton aktif" data-profil-sekme="bilgiler"
+                    role="tab" aria-selected="true">
                     Profil Bilgileri
                 </button>
-                <button
-                    type="button"
-                    class="sekme-buton profil-sekme-buton"
-                    data-profil-sekme="sifre"
-                    role="tab"
-                    aria-selected="false"
-                >
+                <button type="button" class="sekme-buton profil-sekme-buton" data-profil-sekme="sifre" role="tab"
+                    aria-selected="false">
                     Şifre Değiştir
                 </button>
             </div>
@@ -844,53 +736,28 @@
             <form class="auth-form" id="profil-bilgi-formu" novalidate>
                 <div class="form-grup">
                     <label for="profil-ad">Ad Soyad</label>
-                    <input
-                        type="text"
-                        id="profil-ad"
-                        class="form-input"
-                        placeholder="Örn. Kadir Şeker"
-                        required
-                    >
+                    <input type="text" id="profil-ad" class="form-input" placeholder="Örn. Kadir Şeker" required>
                 </div>
 
                 <div class="form-grup">
                     <label for="profil-eposta">E-posta (Değiştirilemez)</label>
-                    <input
-                        type="email"
-                        id="profil-eposta"
-                        class="form-input input-salt-okunur"
-                        readonly
-                    >
+                    <input type="email" id="profil-eposta" class="form-input input-salt-okunur" readonly>
                 </div>
 
                 <div class="form-grup">
                     <label for="profil-telefon">Telefon Numarası</label>
-                    <input
-                        type="tel"
-                        id="profil-telefon"
-                        class="form-input"
-                        placeholder="Örn. +90 533 123 45 67"
-                    >
+                    <input type="tel" id="profil-telefon" class="form-input" placeholder="Örn. +90 533 123 45 67">
                 </div>
 
                 <div class="profil-iki-sutun">
                     <div class="form-grup">
                         <label for="profil-dogum">Doğum Tarihi</label>
-                        <input
-                            type="date"
-                            id="profil-dogum"
-                            class="form-input"
-                        >
+                        <input type="date" id="profil-dogum" class="form-input">
                     </div>
 
                     <div class="form-grup">
                         <label for="profil-sehir">Şehir</label>
-                        <input
-                            type="text"
-                            id="profil-sehir"
-                            class="form-input"
-                            placeholder="Örn. Lefkoşa"
-                        >
+                        <input type="text" id="profil-sehir" class="form-input" placeholder="Örn. Lefkoşa">
                     </div>
                 </div>
 
@@ -903,32 +770,18 @@
             <form class="auth-form gizli" id="profil-sifre-formu" novalidate>
                 <div class="form-grup">
                     <label for="profil-mevcut-sifre">Mevcut Şifre</label>
-                    <input
-                        type="password"
-                        id="profil-mevcut-sifre"
-                        class="form-input"
-                        placeholder="Mevcut şifreniz"
-                    >
+                    <input type="password" id="profil-mevcut-sifre" class="form-input" placeholder="Mevcut şifreniz">
                 </div>
 
                 <div class="form-grup">
                     <label for="profil-yeni-sifre">Yeni Şifre</label>
-                    <input
-                        type="password"
-                        id="profil-yeni-sifre"
-                        class="form-input"
-                        placeholder="En az 6 karakter"
-                    >
+                    <input type="password" id="profil-yeni-sifre" class="form-input" placeholder="En az 6 karakter">
                 </div>
 
                 <div class="form-grup">
                     <label for="profil-yeni-sifre-tekrar">Yeni Şifre Tekrar</label>
-                    <input
-                        type="password"
-                        id="profil-yeni-sifre-tekrar"
-                        class="form-input"
-                        placeholder="Yeni şifrenizi tekrar girin"
-                    >
+                    <input type="password" id="profil-yeni-sifre-tekrar" class="form-input"
+                        placeholder="Yeni şifrenizi tekrar girin">
                 </div>
 
                 <button type="submit" class="auth-gonder-buton buton-lacivert" id="profil-sifre-buton">
@@ -940,4 +793,5 @@
 
     <script type="module" src="/src/main.js"></script>
 </body>
+
 </html>
