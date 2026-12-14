@@ -93,6 +93,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Uçuş Düzenle - Ercan Havalimanı (ECN)</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/frontend/public/favicon-32x32.png?v=3">
+    <link rel="icon" href="/frontend/public/favicon.ico?v=3">
     <link rel="stylesheet" href="admin_style.css">
 </head>
 <body>
