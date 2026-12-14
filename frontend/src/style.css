@@ -840,6 +840,56 @@ main {
     margin-top: 4px;
 }
 
+/* E-posta 6 Haneli Doğrulama Adımı Stilleri */
+.dogrulama-bilgi {
+    font-size: 13.5px;
+    color: var(--renk-yazi-soluk);
+    background-color: var(--renk-zemin);
+    border-radius: 8px;
+    padding: 10px 12px;
+    line-height: 1.5;
+}
+
+.dogrulama-bilgi strong {
+    color: var(--renk-lacivert);
+}
+
+.kod-input {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 8px;
+    color: var(--renk-lacivert);
+}
+
+.dogrulama-alt-linkler {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.metin-buton {
+    background: transparent;
+    border: none;
+    color: var(--renk-lacivert);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 2px;
+}
+
+.metin-buton:hover {
+    color: var(--renk-turuncu);
+    text-decoration: underline;
+}
+
+.auth-gonder-buton:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
 /* =====================================================================
    6.5 ULAŞIM BİLGİ MODALI (KIBHAS & TAKSİ TRANSFER)
    ===================================================================== */

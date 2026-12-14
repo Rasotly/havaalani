@@ -438,9 +438,42 @@
                     >
                 </div>
 
-                <button type="submit" class="auth-gonder-buton buton-turuncu">
-                    Kayıt Ol
+                <button type="submit" class="auth-gonder-buton buton-turuncu" id="kayit-gonder-buton">
+                    Doğrulama Kodu Gönder
                 </button>
+            </form>
+
+            <!-- E-posta 6 Haneli Doğrulama Kodu Formu (EmailJS sonrası açılır) -->
+            <form class="auth-form gizli" id="dogrulama-formu" novalidate>
+                <p class="dogrulama-bilgi" id="dogrulama-bilgi">
+                    E-posta adresinize gönderilen 6 haneli doğrulama kodunu aşağıya girin.
+                </p>
+
+                <div class="form-grup">
+                    <label for="dogrulama-kodu">6 Haneli Doğrulama Kodu</label>
+                    <input
+                        type="text"
+                        id="dogrulama-kodu"
+                        class="form-input kod-input"
+                        placeholder="000000"
+                        maxlength="6"
+                        inputmode="numeric"
+                        autocomplete="one-time-code"
+                    >
+                </div>
+
+                <button type="submit" class="auth-gonder-buton buton-turuncu" id="dogrulama-onayla-buton">
+                    Kodu Onayla ve Kaydı Tamamla
+                </button>
+
+                <div class="dogrulama-alt-linkler">
+                    <button type="button" class="metin-buton" id="kod-tekrar-gonder">
+                        Kodu Tekrar Gönder
+                    </button>
+                    <button type="button" class="metin-buton" id="dogrulama-geri-buton">
+                        &larr; Bilgileri Düzenle
+                    </button>
+                </div>
             </form>
         </div>
     </div>

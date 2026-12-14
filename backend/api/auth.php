@@ -46,6 +46,31 @@ if (!is_array($gelen_veri)) {
 $islem = $gelen_veri['action'] ?? '';
 
 // =====================================================================
+// 0. E-POSTA KONTROLÜ (action = "check_email")
+// Doğrulama kodu göndermeden önce bu e-postanın kayıtlı olup olmadığını kontrol eder.
+// =====================================================================
+if ($islem === 'check_email') {
+    $eposta = strtolower(trim($gelen_veri['email'] ?? ''));
+
+    if ($eposta === '' || !filter_var($eposta, FILTER_VALIDATE_EMAIL)) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'message' => 'Lütfen geçerli bir e-posta adresi girin.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $kontrol = $pdo->prepare('SELECT id FROM users WHERE LOWER(email) = :email');
+    $kontrol->execute([':email' => $eposta]);
+    if ($kontrol->fetch()) {
+        http_response_code(409);
+        echo json_encode(['ok' => false, 'message' => 'Bu e-posta adresi ile daha önce kayıt olunmuş.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    echo json_encode(['ok' => true], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// =====================================================================
 // 1. YENİ YOLCU KAYDI (action = "register")
 // =====================================================================
 if ($islem === 'register') {
