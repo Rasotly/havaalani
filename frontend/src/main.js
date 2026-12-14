@@ -10,12 +10,6 @@ const PHP_SUNUCU_URL = window.location.port === "4141" ? "http://localhost:8080"
 const UCUS_API_URL = `${PHP_SUNUCU_URL}/backend/api/flights.php`;
 const AUTH_API_URL = `${PHP_SUNUCU_URL}/backend/api/auth.php`;
 
-// EmailJS doğrulama kodu ayarları (ekstra paket kurmadan fetch() ile çalışır)
-const EMAILJS_API_URL = "https://api.emailjs.com/api/v1.0/email/send";
-const EMAILJS_SERVICE_ID = "service_gp8fea7";
-const EMAILJS_TEMPLATE_ID = "template_h7k4m6f";
-const EMAILJS_PUBLIC_KEY = "9CuyVaheWBmKo9B7L";
-
 // Ercan Havalimanı'ndan kalkacak (Giden Yolcu) varsayılan örnek uçuşlar
 const varsayilanGidenUcuslar = [
     { flightNo: "TK961", airline: "Turkish Airlines", city: "Istanbul (IST)", time: "18:00", status: "Zamanında" },
@@ -179,44 +173,6 @@ function oturumuTemizle() {
 // Temel e-posta formatı doğrulaması yapar
 function epostaGecerliMi(eposta) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(eposta);
-}
-
-// 6 haneli rastgele doğrulama kodu üretir (100000 - 999999)
-function dogrulamaKoduUret() {
-    return String(Math.floor(100000 + Math.random() * 900000));
-}
-
-// EmailJS REST API üzerinden kullanıcının e-posta adresine 6 haneli doğrulama kodu gönderir
-async function emailJsKodGonder(adSoyad, eposta, kod) {
-    // Kodun geçerlilik bitiş saatini (15 dakika sonrası) Kıbrıs saatine göre biçimlendir
-    const bitisZamani = new Date(Date.now() + 15 * 60 * 1000);
-    const bitisSaati = bitisZamani.toLocaleTimeString("tr-TR", {
-        timeZone: "Europe/Nicosia",
-        hour: "2-digit",
-        minute: "2-digit"
-    });
-
-    const yanit = await fetch(EMAILJS_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            service_id: EMAILJS_SERVICE_ID,
-            template_id: EMAILJS_TEMPLATE_ID,
-            user_id: EMAILJS_PUBLIC_KEY,
-            template_params: {
-                to_email: eposta,
-                email: eposta,
-                to_name: adSoyad,
-                passcode: kod,
-                time: bitisSaati
-            }
-        })
-    });
-
-    if (!yanit.ok) {
-        const hataDetay = await yanit.text();
-        throw new Error(hataDetay || "E-posta gönderilemedi.");
-    }
 }
 
 // =====================================================================
@@ -419,8 +375,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const kodTekrarGonderButon = document.getElementById("kod-tekrar-gonder");
     const dogrulamaGeriButon = document.getElementById("dogrulama-geri-buton");
 
-    // E-posta onayı bekleyen geçici kayıt bilgisi
-    let bekleyenKayit = null;
+    // E-posta onayı bekleyen form verisi (yeni kod istemek için geçici tutulur; kod yalnızca PHP oturumundadır)
+    let bekleyenFormVerisi = null;
 
     // Form içi hata veya başarı mesajı gösterir
     function authMesajGoster(metin, tur) {
@@ -479,7 +435,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Auth modalını açar
     function modalAc() {
         if (!authModal) return;
-        bekleyenKayit = null;
+        bekleyenFormVerisi = null;
         authSekmeDegistir("giris");
         authModal.classList.remove("gizli");
     }
@@ -487,7 +443,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Auth modalını kapatır ve mesajları sıfırlar
     function modalKapat() {
         if (!authModal) return;
-        bekleyenKayit = null;
+        bekleyenFormVerisi = null;
         authModal.classList.add("gizli");
         if (dogrulamaFormu) dogrulamaFormu.classList.add("gizli");
         authMesajTemizle();
@@ -552,6 +508,7 @@ document.addEventListener("DOMContentLoaded", () => {
             try {
                 const yanit = await fetch(AUTH_API_URL, {
                     method: "POST",
+                    credentials: "include",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         action: "login",
@@ -579,7 +536,26 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Kayıt Ol formu: bilgileri doğrular, e-posta müsaitse EmailJS ile 6 haneli kod gönderir
+    // 1. Adım: PHP sunucusuna (send_code) istek atıp MX/çift kayıt kontrolü ve 6 haneli OTP gönderimi başlatır
+    async function dogrulamaKoduIste(adSoyad, eposta, sifre, sifreTekrar) {
+        const yanit = await fetch(AUTH_API_URL, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                action: "send_code",
+                name: adSoyad,
+                email: eposta,
+                password: sifre,
+                password_confirm: sifreTekrar
+            })
+        });
+
+        const sonuc = await yanit.json();
+        return { ok: yanit.ok && sonuc.ok, sonuc };
+    }
+
+    // Kayıt Ol formu: ön doğrulamaları yapıp PHP üzerinden 6 haneli doğrulama kodu ister
     if (kayitFormu) {
         kayitFormu.addEventListener("submit", async (event) => {
             event.preventDefault();
@@ -595,7 +571,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (!epostaGecerliMi(eposta)) {
-                authMesajGoster("Lütfen geçerli bir e-posta adresi girin.", "hata");
+                authMesajGoster("Geçersiz veya var olmayan bir e-posta adresi girdiniz.", "hata");
                 return;
             }
 
@@ -615,32 +591,15 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             try {
-                // 1. Önce bu e-posta daha önce kayıt olmuş mu veritabanından kontrol et
-                const kontrolYanit = await fetch(AUTH_API_URL, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ action: "check_email", email: eposta })
-                });
+                const { ok, sonuc } = await dogrulamaKoduIste(adSoyad, eposta, sifre, sifreTekrar);
 
-                const kontrolSonuc = await kontrolYanit.json();
-                if (!kontrolYanit.ok || !kontrolSonuc.ok) {
-                    authMesajGoster(kontrolSonuc.message || "Bu e-posta adresi kullanılamıyor.", "hata");
+                if (!ok) {
+                    authMesajGoster(sonuc.message || "Doğrulama kodu gönderilemedi.", "hata");
                     return;
                 }
 
-                // 2. 6 haneli kod üret ve EmailJS ile kullanıcının mailine gönder
-                const uretilenKod = dogrulamaKoduUret();
-                await emailJsKodGonder(adSoyad, eposta, uretilenKod);
-
-                bekleyenKayit = {
-                    name: adSoyad,
-                    email: eposta,
-                    password: sifre,
-                    code: uretilenKod,
-                    expiresAt: Date.now() + 15 * 60 * 1000
-                };
-
-                // 3. Kayıt formunu gizleyip 6 haneli kod giriş ekranını aç
+                // Kod PHP oturumunda saklandı; kullanıcıyı 2. adıma (kod giriş ekranı) geçir
+                bekleyenFormVerisi = { adSoyad, eposta, sifre, sifreTekrar };
                 kayitFormu.classList.add("gizli");
                 if (dogrulamaFormu) dogrulamaFormu.classList.remove("gizli");
                 if (dogrulamaKoduInput) {
@@ -653,12 +612,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     strongEmail.textContent = eposta;
                     dogrulamaBilgi.append(
                         strongEmail,
-                        " adresine 6 haneli doğrulama kodu gönderildi. Lütfen mailinizi (ve gerekirse Spam klasörünü) kontrol edin."
+                        " adresine gönderilen 6 haneli kodu girin (kod 5 dakika geçerlidir)."
                     );
                 }
-                authMesajGoster("Doğrulama kodu e-posta adresinize gönderildi.", "basari");
+                authMesajGoster(sonuc.message || "Doğrulama kodu e-posta adresinize gönderildi.", "basari");
             } catch {
-                authMesajGoster("Kod gönderilemedi. İnternet bağlantısını, Docker sunucusunu veya EmailJS ayarlarını kontrol edin.", "hata");
+                authMesajGoster("Sunucuya bağlanılamadı. Docker PHP sunucusunun çalıştığından emin olun.", "hata");
             } finally {
                 if (kayitGonderButon) {
                     kayitGonderButon.disabled = false;
@@ -668,90 +627,90 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Doğrulama Kodu Formu: girilen 6 haneli kodu kontrol eder ve doğruysa PostgreSQL'e kaydeder
+    // 2. Adım: Girilen 6 haneli kodu PHP oturumundaki kodla doğrulayıp kaydı tamamlar
     if (dogrulamaFormu) {
         dogrulamaFormu.addEventListener("submit", async (event) => {
             event.preventDefault();
 
-            if (!bekleyenKayit) {
-                authSekmeDegistir("kayit");
-                return;
-            }
-
             const girilenKod = dogrulamaKoduInput ? dogrulamaKoduInput.value.trim() : "";
 
-            if (Date.now() > bekleyenKayit.expiresAt) {
-                authMesajGoster("Doğrulama kodunun süresi doldu. Lütfen yeni kod isteyin.", "hata");
-                return;
-            }
-
-            if (girilenKod !== bekleyenKayit.code) {
-                authMesajGoster("Doğrulama kodu hatalı. Lütfen e-postanızdaki 6 haneli kodu kontrol edin.", "hata");
+            if (!/^\d{6}$/.test(girilenKod)) {
+                authMesajGoster("Lütfen e-postanıza gelen 6 haneli sayısal kodu girin.", "hata");
                 return;
             }
 
             if (dogrulamaOnaylaButon) {
                 dogrulamaOnaylaButon.disabled = true;
-                dogrulamaOnaylaButon.textContent = "Kaydediliyor...";
+                dogrulamaOnaylaButon.textContent = "Doğrulanıyor...";
             }
 
             try {
                 const yanit = await fetch(AUTH_API_URL, {
                     method: "POST",
+                    credentials: "include",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        action: "register",
-                        name: bekleyenKayit.name,
-                        email: bekleyenKayit.email,
-                        password: bekleyenKayit.password
+                        action: "verify_register",
+                        code: girilenKod
                     })
                 });
 
                 const sonuc = await yanit.json();
                 if (!yanit.ok || !sonuc.ok) {
-                    authMesajGoster(sonuc.message || "Kayıt sırasında bir hata oluştu.", "hata");
+                    authMesajGoster(sonuc.message || "Doğrulama kodu hatalı.", "hata");
                     return;
                 }
 
-                const kayitliEposta = bekleyenKayit.email;
-                bekleyenKayit = null;
+                // Kayıt tamamlandı: formları sıfırla ve Giriş Yap sekmesine yönlendir
+                const kayitliEposta = sonuc.email || (bekleyenFormVerisi ? bekleyenFormVerisi.eposta : "");
+                bekleyenFormVerisi = null;
                 kayitFormu.reset();
                 dogrulamaFormu.reset();
                 if (girisEpostaInput) girisEpostaInput.value = kayitliEposta;
                 authSekmeDegistir("giris", true);
-                authMesajGoster("E-posta doğrulandı ve hesabınız oluşturuldu! Şimdi giriş yapabilirsiniz.", "basari");
+                authMesajGoster(sonuc.message || "Kayıt başarıyla tamamlandı, şimdi giriş yapabilirsiniz.", "basari");
             } catch {
-                authMesajGoster("Sunucuya bağlanılamadı. Docker PHP/PostgreSQL servislerinin çalıştığından emin olun.", "hata");
+                authMesajGoster("Sunucuya bağlanılamadı. Docker PHP sunucusunun çalıştığından emin olun.", "hata");
             } finally {
                 if (dogrulamaOnaylaButon) {
                     dogrulamaOnaylaButon.disabled = false;
-                    dogrulamaOnaylaButon.textContent = "Kodu Onayla ve Kaydı Tamamla";
+                    dogrulamaOnaylaButon.textContent = "Kodu Doğrula ve Kaydı Tamamla";
                 }
             }
         });
     }
 
-    // "Kodu Tekrar Gönder" butonu
+    // "Yeni Kod Gönder" butonu -> PHP üzerinden yeni 6 haneli kod üretip gönderir
     if (kodTekrarGonderButon) {
         kodTekrarGonderButon.addEventListener("click", async () => {
-            if (!bekleyenKayit) return;
+            if (!bekleyenFormVerisi) {
+                authSekmeDegistir("kayit");
+                return;
+            }
 
             kodTekrarGonderButon.disabled = true;
             try {
-                const yeniKod = dogrulamaKoduUret();
-                await emailJsKodGonder(bekleyenKayit.name, bekleyenKayit.email, yeniKod);
-                bekleyenKayit.code = yeniKod;
-                bekleyenKayit.expiresAt = Date.now() + 15 * 60 * 1000;
-                authMesajGoster("Yeni doğrulama kodu tekrar gönderildi.", "basari");
+                const { ok, sonuc } = await dogrulamaKoduIste(
+                    bekleyenFormVerisi.adSoyad,
+                    bekleyenFormVerisi.eposta,
+                    bekleyenFormVerisi.sifre,
+                    bekleyenFormVerisi.sifreTekrar
+                );
+                if (!ok) {
+                    authMesajGoster(sonuc.message || "Yeni kod gönderilemedi.", "hata");
+                    return;
+                }
+                if (dogrulamaKoduInput) dogrulamaKoduInput.value = "";
+                authMesajGoster("Yeni 6 haneli doğrulama kodu e-postanıza gönderildi.", "basari");
             } catch {
-                authMesajGoster("Yeni kod gönderilemedi. Lütfen biraz sonra tekrar deneyin.", "hata");
+                authMesajGoster("Sunucuya bağlanılamadı. Lütfen tekrar deneyin.", "hata");
             } finally {
                 kodTekrarGonderButon.disabled = false;
             }
         });
     }
 
-    // "Bilgileri Düzenle" butonu -> kayıt formuna geri döner
+    // "Bilgileri Düzenle / Geri Dön" butonu -> kayıt formuna geri döner
     if (dogrulamaGeriButon) {
         dogrulamaGeriButon.addEventListener("click", () => {
             authMesajTemizle();

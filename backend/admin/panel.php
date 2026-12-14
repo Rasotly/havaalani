@@ -165,10 +165,8 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
     <header class="admin-ust-bar">
         <div class="konteyner admin-bar-icerik">
             <div class="admin-baslik-grubu">
-                <span class="admin-logo-kutu" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
-                    </svg>
+                <span class="admin-logo-kutu">
+                    <img src="/frontend/public/logo.png" alt="Ercan Havalimanı Logosu" class="admin-logo-resim">
                 </span>
                 <span class="admin-baslik">Ercan Havalimanı (ECN) - Admin Paneli</span>
             </div>

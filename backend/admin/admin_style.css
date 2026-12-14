@@ -80,16 +80,12 @@ body {
     margin-bottom: 24px;
 }
 
-.giris-ikon {
-    width: 52px;
-    height: 52px;
-    border-radius: 12px;
-    background-color: rgba(232, 119, 34, 0.12);
-    color: var(--renk-turuncu);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 12px;
+.giris-logo-resim {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto 12px;
 }
 
 .giris-logo-alani h1 {
@@ -131,15 +127,22 @@ body {
 }
 
 .admin-logo-kutu {
-    width: 38px;
-    height: 38px;
-    border-radius: 9px;
-    background-color: rgba(255, 255, 255, 0.14);
-    color: var(--renk-turuncu);
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background-color: var(--renk-beyaz);
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    padding: 4px;
     flex-shrink: 0;
+}
+
+.admin-logo-resim {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
 }
 
 .admin-baslik {

@@ -106,15 +106,11 @@ main {
     font-weight: 700;
 }
 
-.logo-ikon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background-color: rgba(232, 119, 34, 0.12);
-    color: var(--renk-turuncu);
+.logo-resim {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    display: block;
     flex-shrink: 0;
 }
 

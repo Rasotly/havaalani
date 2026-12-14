@@ -19,13 +19,9 @@
          ========================================================= -->
     <header class="ust-menu" id="ana-sayfa">
         <div class="konteyner navbar-icerik">
-            <!-- Sol Taraf: Uçak İkonu ve Havalimanı Başlığı -->
+            <!-- Sol Taraf: Ercan Havalimanı Logosu ve Başlık -->
             <a href="#ana-sayfa" class="marka-logo">
-                <span class="logo-ikon" aria-hidden="true">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
-                    </svg>
-                </span>
+                <img src="/logo.png" alt="Ercan Havalimanı Logosu" class="logo-resim">
                 <span class="marka-yazi">Ercan Havalimanı <span class="havalimani-kod">(ECN)</span></span>
             </a>
 
@@ -450,7 +446,7 @@
                 </button>
             </form>
 
-            <!-- E-posta 6 Haneli Doğrulama Kodu Formu (EmailJS sonrası açılır) -->
+            <!-- E-posta 6 Haneli Doğrulama Kodu Formu (PHP OTP sonrası açılır) -->
             <form class="auth-form gizli" id="dogrulama-formu" novalidate>
                 <p class="dogrulama-bilgi" id="dogrulama-bilgi">
                     E-posta adresinize gönderilen 6 haneli doğrulama kodunu aşağıya girin.
@@ -470,15 +466,15 @@
                 </div>
 
                 <button type="submit" class="auth-gonder-buton buton-turuncu" id="dogrulama-onayla-buton">
-                    Kodu Onayla ve Kaydı Tamamla
+                    Kodu Doğrula ve Kaydı Tamamla
                 </button>
 
                 <div class="dogrulama-alt-linkler">
                     <button type="button" class="metin-buton" id="kod-tekrar-gonder">
-                        Kodu Tekrar Gönder
+                        Yeni Kod Gönder
                     </button>
                     <button type="button" class="metin-buton" id="dogrulama-geri-buton">
-                        &larr; Bilgileri Düzenle
+                        &larr; Bilgileri Düzenle / Geri Dön
                     </button>
                 </div>
             </form>
