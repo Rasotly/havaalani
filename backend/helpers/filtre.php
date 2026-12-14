@@ -1,6 +1,6 @@
 <?php
 // =====================================================================
-// UÇUŞ FİLTRELEME VE ARAMA MODÜLÜ (backend/filtre.php)
+// UÇUŞ FİLTRELEME VE ARAMA MODÜLÜ (backend/helpers/filtre.php)
 // Admin panelindeki $_GET parametrelerine göre sunucu tarafında
 // tür, durum ve metin araması yapar.
 // Not: İleride veritabanı bağlandığında bu fonksiyon SQL WHERE ve

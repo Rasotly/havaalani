@@ -7,7 +7,8 @@ import './style.css';
 
 // Docker/PHP sunucusu adresi: Vite geliştirme portundaysak localhost:8080 kullanılır
 const PHP_SUNUCU_URL = window.location.port === "4141" ? "http://localhost:8080" : "";
-const UCUS_API_URL = `${PHP_SUNUCU_URL}/api/flights.php`;
+const UCUS_API_URL = `${PHP_SUNUCU_URL}/backend/api/flights.php`;
+const AUTH_API_URL = `${PHP_SUNUCU_URL}/backend/api/auth.php`;
 
 // Ercan Havalimanı'ndan kalkacak (Giden Yolcu) varsayılan örnek uçuşlar
 const varsayilanGidenUcuslar = [
@@ -140,43 +141,13 @@ async function havaDurumuGetir(havaElemani) {
 }
 
 // =====================================================================
-// KULLANICI OTURUMU VE LOCALSTORAGE YARDIMCI FONKSİYONLARI
-// Not: İleride backend API bağlandığında bu localStorage kısmı fetch
-// isteğiyle değiştirilebilir.
+// KULLANICI OTURUMU YARDIMCI FONKSİYONLARI
+// Kayıt ve giriş işlemleri PHP + PostgreSQL (backend/api/auth.php)
+// üzerinden yapılır; sadece aktif oturum bilgisi F5 yenilemelerinde
+// hatırlanması için localStorage'da tutulur.
 // =====================================================================
 
-const KULLANICILAR_ANAHTAR = "ecn_users";
 const AKTIF_KULLANICI_ANAHTAR = "ecn_current_user";
-
-// Sunumda hızlı test için ilk açılışta eklenecek örnek yolcu hesabı
-const DEMO_KULLANICI = {
-    name: "Ahmet Yılmaz",
-    email: "yolcu@ecn.com",
-    password: "123456"
-};
-
-// localStorage'daki kayıtlı kullanıcı listesini okur
-function kullanicilariGetir() {
-    try {
-        const kayitliVeri = localStorage.getItem(KULLANICILAR_ANAHTAR);
-        return kayitliVeri ? JSON.parse(kayitliVeri) : [];
-    } catch {
-        return [];
-    }
-}
-
-// Kullanıcı listesini JSON formatında localStorage'a kaydeder
-function kullanicilariKaydet(liste) {
-    localStorage.setItem(KULLANICILAR_ANAHTAR, JSON.stringify(liste));
-}
-
-// Kayıt listesi boşsa sunumda kolay test edilebilmesi için 1 adet demo hesap ekler
-function demoHesapHazirla() {
-    const kullanicilar = kullanicilariGetir();
-    if (kullanicilar.length === 0) {
-        kullanicilariKaydet([DEMO_KULLANICI]);
-    }
-}
 
 // Aktif oturumdaki kullanıcı bilgisini localStorage'dan okur
 function aktifKullaniciyiGetir() {
@@ -190,7 +161,7 @@ function aktifKullaniciyiGetir() {
 
 // Giriş yapan kullanıcıyı sayfa yenilense de hatırlanması için localStorage'a yazar
 function aktifKullaniciyiKaydet(kullanici) {
-    const oturumVerisi = { name: kullanici.name, email: kullanici.email };
+    const oturumVerisi = { id: kullanici.id, name: kullanici.name, email: kullanici.email };
     localStorage.setItem(AKTIF_KULLANICI_ANAHTAR, JSON.stringify(oturumVerisi));
 }
 
@@ -332,7 +303,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // PHP API (api/flights.php) üzerinden güncel uçuşları çeker; ulaşamazsa yedek veriyi korur
+    // PHP API (backend/api/flights.php) üzerinden güncel uçuşları çeker; ulaşamazsa yedek veriyi korur
     async function ucuslariSunucudanGetir() {
         // Dosya doğrudan tarayıcıda (file://) açıldıysa yedek verilerle devam et
         if (window.location.protocol === "file:") {
@@ -365,7 +336,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Site doğrudan PHP sunucusundan açıldıysa Admin Paneli linkini göreceli yola ayarla
     const adminPaneliLink = document.getElementById("admin-paneli-link");
     if (adminPaneliLink && PHP_SUNUCU_URL === "" && window.location.protocol !== "file:") {
-        adminPaneliLink.href = "/admin_login.php";
+        adminPaneliLink.href = "/backend/admin/login.php";
     }
 
     // Sayfa ilk açıldığında tabloyu çiz ve ardından PHP API'den canlı verileri çek
@@ -502,10 +473,9 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Giriş Yap formu doğrulama ve oturum açma işlemi
-    // Not: İleride backend API bağlandığında bu kontrol fetch() ile yapılabilir.
+    // Giriş Yap formu doğrulama ve PHP + PostgreSQL üzerinden oturum açma
     if (girisFormu) {
-        girisFormu.addEventListener("submit", (event) => {
+        girisFormu.addEventListener("submit", async (event) => {
             event.preventDefault();
 
             const eposta = girisEpostaInput.value.trim().toLowerCase();
@@ -516,30 +486,39 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            const kullanicilar = kullanicilariGetir();
-            const eslesenKullanici = kullanicilar.find(
-                (k) => k.email.toLowerCase() === eposta && k.password === sifre
-            );
+            try {
+                const yanit = await fetch(AUTH_API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        action: "login",
+                        email: eposta,
+                        password: sifre
+                    })
+                });
 
-            if (!eslesenKullanici) {
-                authMesajGoster("E-posta veya şifre hatalı.", "hata");
-                return;
+                const sonuc = await yanit.json();
+                if (!yanit.ok || !sonuc.ok) {
+                    authMesajGoster(sonuc.message || "E-posta veya şifre hatalı.", "hata");
+                    return;
+                }
+
+                // Oturumu kaydet, Navbar'ı güncelle ve modalı kapat
+                aktifKullaniciyiKaydet(sonuc.user);
+                girisFormu.reset();
+                girisSifreInput.type = "password";
+                if (sifreGosterButon) sifreGosterButon.classList.remove("gorunur");
+                navbarOturumGuncelle();
+                modalKapat();
+            } catch {
+                authMesajGoster("Sunucuya bağlanılamadı. Docker PHP/PostgreSQL servislerinin çalıştığından emin olun.", "hata");
             }
-
-            // Oturumu localStorage'a kaydet, Navbar'ı güncelle ve modalı kapat
-            aktifKullaniciyiKaydet(eslesenKullanici);
-            girisFormu.reset();
-            girisSifreInput.type = "password";
-            if (sifreGosterButon) sifreGosterButon.classList.remove("gorunur");
-            navbarOturumGuncelle();
-            modalKapat();
         });
     }
 
-    // Kayıt Ol formu doğrulama ve yeni kullanıcı ekleme işlemi
-    // Not: İleride backend API bağlandığında bu kayıt fetch() ile yapılabilir.
+    // Kayıt Ol formu doğrulama ve yeni kullanıcıyı PostgreSQL "users" tablosuna ekleme
     if (kayitFormu) {
-        kayitFormu.addEventListener("submit", (event) => {
+        kayitFormu.addEventListener("submit", async (event) => {
             event.preventDefault();
 
             const adSoyad = kayitAdInput.value.trim();
@@ -567,27 +546,32 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            const kullanicilar = kullanicilariGetir();
-            const zatenKayitliMi = kullanicilar.some((k) => k.email.toLowerCase() === eposta);
+            try {
+                const yanit = await fetch(AUTH_API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        action: "register",
+                        name: adSoyad,
+                        email: eposta,
+                        password: sifre
+                    })
+                });
 
-            if (zatenKayitliMi) {
-                authMesajGoster("Bu e-posta adresi ile daha önce kayıt olunmuş.", "hata");
-                return;
+                const sonuc = await yanit.json();
+                if (!yanit.ok || !sonuc.ok) {
+                    authMesajGoster(sonuc.message || "Kayıt sırasında bir hata oluştu.", "hata");
+                    return;
+                }
+
+                // Formu temizle, Giriş Yap sekmesine geç ve başarı mesajı göster
+                kayitFormu.reset();
+                if (girisEpostaInput) girisEpostaInput.value = eposta;
+                authSekmeDegistir("giris", true);
+                authMesajGoster(sonuc.message || "Kayıt başarılı! Şimdi hesabınızla giriş yapabilirsiniz.", "basari");
+            } catch {
+                authMesajGoster("Sunucuya bağlanılamadı. Docker PHP/PostgreSQL servislerinin çalıştığından emin olun.", "hata");
             }
-
-            // Yeni kullanıcıyı localStorage listesine ekle
-            kullanicilar.push({
-                name: adSoyad,
-                email: eposta,
-                password: sifre
-            });
-            kullanicilariKaydet(kullanicilar);
-
-            // Formu temizle, Giriş Yap sekmesine geç ve başarı mesajı göster
-            kayitFormu.reset();
-            if (girisEpostaInput) girisEpostaInput.value = eposta;
-            authSekmeDegistir("giris", true);
-            authMesajGoster("Kayıt başarılı! Şimdi hesabınızla giriş yapabilirsiniz.", "basari");
         });
     }
 
@@ -599,8 +583,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Sayfa açıldığında demo hesabı hazırla ve mevcut oturumu kontrol et
-    demoHesapHazirla();
+    // Sayfa açıldığında mevcut oturumu kontrol et
     navbarOturumGuncelle();
 
     // =================================================================

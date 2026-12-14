@@ -1,6 +1,6 @@
 <?php
 // =====================================================================
-// UÇUŞ İSTATİSTİK HESAPLAMA MODÜLÜ (backend/istatistik.php)
+// UÇUŞ İSTATİSTİK HESAPLAMA MODÜLÜ (backend/helpers/istatistik.php)
 // Admin panelindeki özet istatistik kartları için sunucu tarafında
 // toplam, giden, gelen ve gecikmeli/iptal uçuş sayılarını hesaplar.
 // Not: İleride veritabanı bağlandığında bu fonksiyon SQL COUNT()

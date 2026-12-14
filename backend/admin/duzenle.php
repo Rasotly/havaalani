@@ -1,6 +1,6 @@
 <?php
 // =====================================================================
-// ERCAN HAVALİMANI (ECN) - UÇUŞ DÜZENLEME SAYFASI (admin_duzenle.php)
+// ERCAN HAVALİMANI (ECN) - UÇUŞ DÜZENLEME SAYFASI (backend/admin/duzenle.php)
 // Seçilen uçuşun tüm bilgilerini (Tür, Uçuş No, Havayolu, Şehir, Saat,
 // Durum) güncellemek için kullanılır.
 // =====================================================================
@@ -12,28 +12,25 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 
 if (empty($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
-    header('Location: admin_login.php');
+    header('Location: login.php');
     exit;
 }
 
 // Uçuş okuma, bulma ve güncelleme yardımcı modülünü dahil et
-require_once __DIR__ . '/backend/ucus_islem.php';
+require_once __DIR__ . '/../helpers/ucus_islem.php';
 
-$VERI_DOSYASI = __DIR__ . '/data/flights.json';
+$VERI_DOSYASI = __DIR__ . '/../data/flights.json';
 $GECERLI_DURUMLAR = ['Zamanında', 'Gecikmeli', 'İptal', 'Kapı Kapandı'];
 $GECERLI_TURLER = ['giden', 'gelen'];
 
-// Tüm uçuşları oku
-$ucuslar = ucuslariOku($VERI_DOSYASI);
-
-// Düzenlenecek uçuşun ID'sini GET veya POST üzerinden al
+// Düzenlenecek uçuşun ID'sini GET veya POST üzerinden al ve veritabanından bul
 $hedef_id = $_POST['id'] ?? ($_GET['id'] ?? '');
-$ucus = ucusBul($ucuslar, $hedef_id);
+$ucus = ucusBul($VERI_DOSYASI, $hedef_id);
 
 // Geçersiz ID gelirse kullanıcıyı uyarı ile admin paneline geri gönder
 if ($ucus === null) {
     $_SESSION['hata_mesaji'] = 'Düzenlenmek istenen uçuş bulunamadı.';
-    header('Location: admin.php');
+    header('Location: panel.php');
     exit;
 }
 
@@ -80,9 +77,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'status' => $durum
         ];
 
-        if (ucusBilgileriniGuncelle($ucuslar, $hedef_id, $yeni_veri) && ucuslariKaydet($VERI_DOSYASI, $ucuslar)) {
+        if (ucusBilgileriniGuncelle($VERI_DOSYASI, $hedef_id, $yeni_veri)) {
             $_SESSION['basari_mesaji'] = $ucus_no . ' uçuşunun bilgileri başarıyla güncellendi.';
-            header('Location: admin.php');
+            header('Location: panel.php');
             exit;
         } else {
             $hata_mesaji = 'Uçuş bilgileri kaydedilirken bir hata oluştu.';
@@ -113,7 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
 
             <div class="admin-bar-butonlar">
-                <a href="admin.php" class="buton buton-beyaz-cerceve">
+                <a href="panel.php" class="buton buton-beyaz-cerceve">
                     &larr; Panele Dön
                 </a>
                 <a href="logout.php" class="buton buton-turuncu">
@@ -140,7 +137,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </h2>
                 <p class="kart-alt-yazi">Uçuş numarası, havayolu, şehir, saat, tür veya durum bilgilerini aşağıdan güncelleyebilirsiniz.</p>
 
-                <form method="POST" action="admin_duzenle.php">
+                <form method="POST" action="duzenle.php">
                     <input type="hidden" name="id" value="<?php echo htmlspecialchars($hedef_id, ENT_QUOTES, 'UTF-8'); ?>">
 
                     <div class="form-izgara">
@@ -219,7 +216,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
 
                     <div class="form-alt-buton" style="gap: 10px;">
-                        <a href="admin.php" class="buton buton-ikincil">
+                        <a href="panel.php" class="buton buton-ikincil">
                             İptal
                         </a>
                         <button type="submit" class="buton buton-turuncu">

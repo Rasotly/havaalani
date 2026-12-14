@@ -1,6 +1,6 @@
 <?php
 // =====================================================================
-// ADMİN OTURUM SONLANDIRMA (logout.php)
+// ADMİN OTURUM SONLANDIRMA (backend/admin/logout.php)
 // Tüm oturum verilerini ve çerezini silip giriş sayfasına yönlendirir.
 // =====================================================================
 
@@ -27,5 +27,5 @@ if (ini_get('session.use_cookies')) {
 session_destroy();
 
 // Admin giriş sayfasına yönlendir
-header('Location: admin_login.php');
+header('Location: login.php');
 exit;

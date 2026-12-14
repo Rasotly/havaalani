@@ -1,9 +1,36 @@
-version: '3.8'
 services:
+  # PHP + Apache Sunucusu (http://localhost:8080)
   web-server:
-    image: php:8.2-apache
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     container_name: ercan_airport_server
     ports:
       - "8080:80"
     volumes:
       - ./:/var/www/html/
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ercan_db
+      DB_USER: ercan_user
+      DB_PASS: ercan_password
+    depends_on:
+      - db
+
+  # PostgreSQL Veritabanı (DBeaver bağlantısı için localhost:5433)
+  db:
+    image: postgres:16-alpine
+    container_name: ercan_airport_db
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: ercan_db
+      POSTGRES_USER: ercan_user
+      POSTGRES_PASSWORD: ercan_password
+    volumes:
+      - ercan_pgdata:/var/lib/postgresql/data
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+volumes:
+  ercan_pgdata:

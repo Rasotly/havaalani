@@ -1,6 +1,6 @@
 <?php
 // =====================================================================
-// ERCAN HAVALİMANI (ECN) - ADMİN GİRİŞ SAYFASI (admin_login.php)
+// ERCAN HAVALİMANI (ECN) - ADMİN GİRİŞ SAYFASI (backend/admin/login.php)
 // =====================================================================
 
 // PHP oturumunu başlat
@@ -15,7 +15,7 @@ $ANA_SAYFA_URL = 'http://localhost:4141';
 
 // Yönetici zaten giriş yaptıysa doğrudan admin paneline yönlendir
 if (!empty($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true) {
-    header('Location: admin.php');
+    header('Location: panel.php');
     exit;
 }
 
@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['admin_logged_in'] = true;
         $_SESSION['admin_username'] = $ADMIN_KULLANICI_ADI;
 
-        header('Location: admin.php');
+        header('Location: panel.php');
         exit;
     } else {
         $hata_mesaji = 'Kullanıcı adı veya şifre hatalı.';
@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?php endif; ?>
 
                 <!-- Yönetici Giriş Formu -->
-                <form method="POST" action="admin_login.php">
+                <form method="POST" action="login.php">
                     <div class="form-grup">
                         <label for="kullanici_adi">Kullanıcı Adı</label>
                         <input
