@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/veritabani_baglanti.php';
 
 $GECERLI_HAVAYOLLARI = [
     'Turkish Airlines',
@@ -9,6 +9,7 @@ $GECERLI_HAVAYOLLARI = [
     'SunExpress'
 ];
 
+// Tüm uçuşları PostgreSQL veritabanından (kapalıysa ucuslar_yedek.json yedeğinden) okur
 function ucuslariOku($yedekDosyaYolu) {
     $pdo = dbBaglan();
 
@@ -30,6 +31,7 @@ function ucuslariOku($yedekDosyaYolu) {
     return is_array($veriler) ? $veriler : [];
 }
 
+// Veritabanı kapalıysa uçuş listesini yedek ucuslar_yedek.json dosyasına yazar
 function ucuslariJsonKaydet($dosyaYolu, $ucuslar) {
     $klasor = dirname($dosyaYolu);
     if (!is_dir($klasor)) {
@@ -40,6 +42,7 @@ function ucuslariJsonKaydet($dosyaYolu, $ucuslar) {
     return file_put_contents($dosyaYolu, $jsonMetni) !== false;
 }
 
+// Yeni bir uçuşu PostgreSQL flights tablosuna (INSERT) ekler
 function ucusEkle($yedekDosyaYolu, $yeniVeri) {
     $pdo = dbBaglan();
 
@@ -64,6 +67,7 @@ function ucusEkle($yedekDosyaYolu, $yeniVeri) {
     return ucuslariJsonKaydet($yedekDosyaYolu, $ucuslar);
 }
 
+// Verilen ID değerine sahip tek bir uçuş kaydını bulup döndürür
 function ucusBul($yedekDosyaYolu, $hedefId) {
     $pdo = dbBaglan();
 
@@ -90,6 +94,7 @@ function ucusBul($yedekDosyaYolu, $hedefId) {
     return null;
 }
 
+// Verilen ID'ye sahip uçuşun tüm bilgilerini PostgreSQL üzerinde (UPDATE) günceller
 function ucusBilgileriniGuncelle($yedekDosyaYolu, $hedefId, $yeniVeri) {
     $pdo = dbBaglan();
 
@@ -137,6 +142,7 @@ function ucusBilgileriniGuncelle($yedekDosyaYolu, $hedefId, $yeniVeri) {
     return $bulundu && ucuslariJsonKaydet($yedekDosyaYolu, $ucuslar);
 }
 
+// Verilen ID'ye sahip uçuşu PostgreSQL flights tablosundan (DELETE) siler
 function ucusSil($yedekDosyaYolu, $hedefId) {
     $pdo = dbBaglan();
 

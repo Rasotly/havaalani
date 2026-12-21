@@ -6,13 +6,13 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 
 if (empty($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
-    header('Location: login.php');
+    header('Location: admin_giris.php');
     exit;
 }
 
-require_once __DIR__ . '/../helpers/ucus_islem.php';
+require_once __DIR__ . '/../helpers/ucus_islemleri.php';
 
-$VERI_DOSYASI = __DIR__ . '/../data/flights.json';
+$VERI_DOSYASI = __DIR__ . '/../data/ucuslar_yedek.json';
 $GECERLI_DURUMLAR = ['Zamanında', 'Gecikmeli', 'İptal', 'Kapı Kapandı'];
 $GECERLI_TURLER = ['giden', 'gelen'];
 
@@ -21,7 +21,7 @@ $ucus = ucusBul($VERI_DOSYASI, $hedef_id);
 
 if ($ucus === null) {
     $_SESSION['hata_mesaji'] = 'Düzenlenmek istenen uçuş bulunamadı.';
-    header('Location: panel.php');
+    header('Location: admin_panel.php');
     exit;
 }
 
@@ -69,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (ucusBilgileriniGuncelle($VERI_DOSYASI, $hedef_id, $yeni_veri)) {
             $_SESSION['basari_mesaji'] = $ucus_no . ' uçuşunun bilgileri başarıyla güncellendi.';
-            header('Location: panel.php');
+            header('Location: admin_panel.php');
             exit;
         } else {
             $hata_mesaji = 'Uçuş bilgileri kaydedilirken bir hata oluştu.';
@@ -85,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Uçuş Düzenle - Ercan Havalimanı (ECN)</title>
     <link rel="icon" type="image/png" sizes="32x32" href="/frontend/public/favicon-32x32.png?v=3">
     <link rel="icon" href="/frontend/public/favicon.ico?v=3">
-    <link rel="stylesheet" href="admin_style.css">
+    <link rel="stylesheet" href="admin.css">
 </head>
 <body>
 
@@ -99,10 +99,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
 
             <div class="admin-bar-butonlar">
-                <a href="panel.php" class="buton buton-beyaz-cerceve">
+                <a href="admin_panel.php" class="buton buton-beyaz-cerceve">
                     &larr; Panele Dön
                 </a>
-                <a href="logout.php" class="buton buton-turuncu">
+                <a href="admin_cikis.php" class="buton buton-turuncu">
                     Çıkış Yap
                 </a>
             </div>
@@ -125,7 +125,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </h2>
                 <p class="kart-alt-yazi">Uçuş numarası, havayolu, şehir, saat, tür veya durum bilgilerini aşağıdan güncelleyebilirsiniz.</p>
 
-                <form method="POST" action="duzenle.php">
+                <form method="POST" action="ucus_duzenle.php">
                     <input type="hidden" name="id" value="<?php echo htmlspecialchars($hedef_id, ENT_QUOTES, 'UTF-8'); ?>">
 
                     <div class="form-izgara">
@@ -204,7 +204,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
 
                     <div class="form-alt-buton" style="gap: 10px;">
-                        <a href="panel.php" class="buton buton-ikincil">
+                        <a href="admin_panel.php" class="buton buton-ikincil">
                             İptal
                         </a>
                         <button type="submit" class="buton buton-turuncu">

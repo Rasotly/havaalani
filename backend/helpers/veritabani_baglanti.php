@@ -1,5 +1,6 @@
 <?php
 
+// PostgreSQL veritabanına PDO bağlantısı açar ve döndürür
 function dbBaglan() {
     static $pdo = null;
     static $denendi = false;
@@ -33,6 +34,7 @@ function dbBaglan() {
     return $pdo;
 }
 
+// Mevcut users tablosuna telefon, doğum tarihi ve şehir sütunlarını eksikse ekler
 function profilSutunlariniHazirla($pdo) {
     try {
         $pdo->exec("ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(30) DEFAULT ''");
@@ -43,6 +45,7 @@ function profilSutunlariniHazirla($pdo) {
     }
 }
 
+// users tablosu boşsa test için 1 adet demo yolcu hesabı ekler
 function demoYolcuHazirla($pdo) {
     try {
         $sayi = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();

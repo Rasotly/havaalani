@@ -8,7 +8,7 @@ $ADMIN_SIFRE = 'admin';
 $ANA_SAYFA_URL = 'http://localhost:4141';
 
 if (!empty($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true) {
-    header('Location: panel.php');
+    header('Location: admin_panel.php');
     exit;
 }
 
@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['admin_logged_in'] = true;
         $_SESSION['admin_username'] = $ADMIN_KULLANICI_ADI;
 
-        header('Location: panel.php');
+        header('Location: admin_panel.php');
         exit;
     } else {
         $hata_mesaji = 'Kullanıcı adı veya şifre hatalı.';
@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Admin Girişi - Ercan Havalimanı (ECN)</title>
     <link rel="icon" type="image/png" sizes="32x32" href="/frontend/public/favicon-32x32.png?v=3">
     <link rel="icon" href="/frontend/public/favicon.ico?v=3">
-    <link rel="stylesheet" href="admin_style.css">
+    <link rel="stylesheet" href="admin.css">
 </head>
 <body>
 
@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                 <?php endif; ?>
 
-                <form method="POST" action="login.php">
+                <form method="POST" action="admin_giris.php">
                     <div class="form-grup">
                         <label for="kullanici_adi">Kullanıcı Adı</label>
                         <input

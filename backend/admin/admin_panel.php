@@ -6,20 +6,21 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 
 if (empty($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
-    header('Location: login.php');
+    header('Location: admin_giris.php');
     exit;
 }
 
-$VERI_DOSYASI = __DIR__ . '/../data/flights.json';
+$VERI_DOSYASI = __DIR__ . '/../data/ucuslar_yedek.json';
 $ANA_SAYFA_URL = 'http://localhost:4141';
 $GECERLI_DURUMLAR = ['Zamanında', 'Gecikmeli', 'İptal', 'Kapı Kapandı'];
 $GECERLI_TURLER = ['giden', 'gelen'];
 
-require_once __DIR__ . '/../helpers/ucus_islem.php';
-require_once __DIR__ . '/../helpers/istatistik.php';
-require_once __DIR__ . '/../helpers/filtre.php';
-require_once __DIR__ . '/../helpers/kullanici_islem.php';
+require_once __DIR__ . '/../helpers/ucus_islemleri.php';
+require_once __DIR__ . '/../helpers/ucus_istatistikleri.php';
+require_once __DIR__ . '/../helpers/ucus_filtreleme.php';
+require_once __DIR__ . '/../helpers/kullanici_islemleri.php';
 
+// Uçuş durumuna göre admin tablosundaki rozet CSS sınıfını döndürür
 function durumRozetSinifi($durum) {
     if ($durum === 'Zamanında') return 'rozet-zamaninda';
     if ($durum === 'Gecikmeli') return 'rozet-gecikmeli';
@@ -69,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        header('Location: panel.php');
+        header('Location: admin_panel.php');
         exit;
     }
 
@@ -84,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        header('Location: panel.php');
+        header('Location: admin_panel.php');
         exit;
     }
 
@@ -97,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['hata_mesaji'] = 'Kullanıcı hesabı silinemedi.';
         }
 
-        header('Location: panel.php?sekme=yolcular');
+        header('Location: admin_panel.php?sekme=yolcular');
         exit;
     }
 }
@@ -133,7 +134,7 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
     <title>Admin Paneli - Ercan Havalimanı (ECN)</title>
     <link rel="icon" type="image/png" sizes="32x32" href="/frontend/public/favicon-32x32.png?v=3">
     <link rel="icon" href="/frontend/public/favicon.ico?v=3">
-    <link rel="stylesheet" href="admin_style.css">
+    <link rel="stylesheet" href="admin.css">
 </head>
 <body>
 
@@ -150,7 +151,7 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
                 <a href="<?php echo htmlspecialchars($ANA_SAYFA_URL, ENT_QUOTES, 'UTF-8'); ?>" class="buton buton-beyaz-cerceve">
                     Siteyi Görüntüle
                 </a>
-                <a href="logout.php" class="buton buton-turuncu">
+                <a href="admin_cikis.php" class="buton buton-turuncu">
                     Çıkış Yap
                 </a>
             </div>
@@ -207,13 +208,13 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
 
             <nav class="panel-sekme-bar" aria-label="Admin Paneli Bölümleri">
                 <a
-                    href="panel.php?sekme=ucuslar"
+                    href="admin_panel.php?sekme=ucuslar"
                     class="panel-sekme-buton <?php echo $aktif_sekme === 'ucuslar' ? 'aktif' : ''; ?>"
                 >
                     Uçuş Ekle &amp; Yönet (<?php echo count($ucuslar); ?>)
                 </a>
                 <a
-                    href="panel.php?sekme=yolcular"
+                    href="admin_panel.php?sekme=yolcular"
                     class="panel-sekme-buton <?php echo $aktif_sekme === 'yolcular' ? 'aktif' : ''; ?>"
                 >
                     Kayıtlı Yolcular (<?php echo count($kullanicilar); ?>)
@@ -226,7 +227,7 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
                 <h2 class="kart-baslik">Yeni Uçuş Ekle</h2>
                 <p class="kart-alt-yazi">Eklediğiniz uçuşlar anında ana sayfadaki uçuş bilgi panosuna yansır.</p>
 
-                <form method="POST" action="panel.php">
+                <form method="POST" action="admin_panel.php">
                     <input type="hidden" name="islem" value="ekle">
 
                     <div class="form-izgara">
@@ -312,7 +313,7 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
                 </h2>
                 <p class="kart-alt-yazi">Sistemde kayıtlı uçuşları tür, durum veya anahtar kelimeye göre filtreleyip yönetebilirsiniz.</p>
 
-                <form method="GET" action="panel.php" class="filtre-formu">
+                <form method="GET" action="admin_panel.php" class="filtre-formu">
                     <input type="hidden" name="sekme" value="ucuslar">
                     <div class="form-grup">
                         <label for="filtre-tur">Uçuş Türü</label>
@@ -355,7 +356,7 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
                             Filtrele
                         </button>
                         <?php if ($filtre_aktif_mi): ?>
-                            <a href="panel.php?sekme=ucuslar" class="buton buton-ikincil">
+                            <a href="admin_panel.php?sekme=ucuslar" class="buton buton-ikincil">
                                 Temizle
                             </a>
                         <?php endif; ?>
@@ -416,7 +417,7 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
                                             <div class="islem-grubu">
 
                                                 <a
-                                                    href="duzenle.php?id=<?php echo urlencode($ucus_id); ?>"
+                                                    href="ucus_duzenle.php?id=<?php echo urlencode($ucus_id); ?>"
                                                     class="buton buton-lacivert buton-kucuk"
                                                 >
                                                     Düzenle
@@ -424,7 +425,7 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
 
                                                 <form
                                                     method="POST"
-                                                    action="panel.php"
+                                                    action="admin_panel.php"
                                                     class="satir-form"
                                                     onsubmit="return confirm('Bu uçuşu silmek istediğinize emin misiniz?');"
                                                 >
@@ -490,7 +491,7 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
                                         <td>
                                             <form
                                                 method="POST"
-                                                action="panel.php"
+                                                action="admin_panel.php"
                                                 class="satir-form"
                                                 onsubmit="return confirm('Bu kullanıcı hesabını silmek istediğinize emin misiniz?');"
                                             >

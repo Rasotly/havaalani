@@ -33,12 +33,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 session_start();
 
-require_once __DIR__ . '/../helpers/db.php';
-require_once __DIR__ . '/../helpers/mail_gonder.php';
+require_once __DIR__ . '/../helpers/veritabani_baglanti.php';
+require_once __DIR__ . '/../helpers/eposta_gonderici.php';
 
-$USERS_JSON_DOSYASI = __DIR__ . '/../data/users.json';
+$USERS_JSON_DOSYASI = __DIR__ . '/../data/kullanicilar_yedek.json';
 $LOG_DOSYASI = __DIR__ . '/../logs/mail_log.txt';
 
+// backend/data/kullanicilar_yedek.json dosyasındaki kullanıcı listesini okur
 function jsonKullanicilariOku($dosyaYolu) {
     if (!file_exists($dosyaYolu)) {
         return [];
@@ -49,6 +50,7 @@ function jsonKullanicilariOku($dosyaYolu) {
     return is_array($liste) ? $liste : [];
 }
 
+// Kullanıcı listesini JSON formatında backend/data/kullanicilar_yedek.json dosyasına yazar
 function jsonKullanicilariKaydet($dosyaYolu, $liste) {
     $klasor = dirname($dosyaYolu);
     if (!is_dir($klasor)) {
@@ -59,6 +61,7 @@ function jsonKullanicilariKaydet($dosyaYolu, $liste) {
     return file_put_contents($dosyaYolu, $jsonMetni) !== false;
 }
 
+// E-posta formatını ve alan adının MX kaydını (checkdnsrr) doğrular
 function epostaGecerliVeAktifMi($eposta) {
     if (!filter_var($eposta, FILTER_VALIDATE_EMAIL)) {
         return false;
@@ -74,6 +77,7 @@ function epostaGecerliVeAktifMi($eposta) {
     return true;
 }
 
+// E-postanın JSON dosyasında veya PostgreSQL'de daha önce kayıtlı olup olmadığını kontrol eder
 function epostaKayitliMi($eposta, $jsonDosyasi, $pdo) {
 
     $jsonKullanicilar = jsonKullanicilariOku($jsonDosyasi);
@@ -98,6 +102,7 @@ function epostaKayitliMi($eposta, $jsonDosyasi, $pdo) {
     return false;
 }
 
+// Doğrulanan kullanıcıyı hem kullanicilar_yedek.json dosyasına hem PostgreSQL users tablosuna kaydeder
 function dogrulanmisKullaniciyiKaydet($adSoyad, $eposta, $sifreHash, $jsonDosyasi, $pdo) {
     $kayitTarihi = date('Y-m-d H:i:s');
 
@@ -132,6 +137,7 @@ function dogrulanmisKullaniciyiKaydet($adSoyad, $eposta, $sifreHash, $jsonDosyas
     return $jsonBasarili;
 }
 
+// Üretilen 6 haneli doğrulama kodunu SMTP ile mail atar veya yerel test loguna yazar
 function dogrulamaKoduMailGonder($adSoyad, $eposta, $kod, $smtpAyarlari, $yerelLogAcik, $logDosyasi) {
     $konu = 'Ercan Havalimanı (ECN) - 6 Haneli Doğrulama Kodunuz';
     $mesaj = "Merhaba {$adSoyad},\n\n"
@@ -158,6 +164,7 @@ function dogrulamaKoduMailGonder($adSoyad, $eposta, $kod, $smtpAyarlari, $yerelL
     return false;
 }
 
+// Verilen e-posta adresine sahip kullanıcıyı PostgreSQL veya kullanicilar_yedek.json içinden bulur
 function kullaniciEpostaIleBul($eposta, $jsonDosyasi, $pdo) {
     if ($pdo !== null) {
         try {
@@ -186,6 +193,7 @@ function kullaniciEpostaIleBul($eposta, $jsonDosyasi, $pdo) {
     return null;
 }
 
+// Kullanıcının ad soyad, telefon, doğum tarihi ve şehir bilgilerini günceller
 function kullaniciProfilGuncelle($eposta, $adSoyad, $telefon, $dogumTarihi, $sehir, $jsonDosyasi, $pdo) {
     $guncellendi = false;
 
@@ -228,6 +236,7 @@ function kullaniciProfilGuncelle($eposta, $adSoyad, $telefon, $dogumTarihi, $seh
     return $guncellendi;
 }
 
+// Kullanıcının hashlenmiş şifresini PostgreSQL ve kullanicilar_yedek.json üzerinde günceller
 function kullaniciSifreGuncelle($eposta, $yeniHash, $jsonDosyasi, $pdo) {
     $guncellendi = false;
 

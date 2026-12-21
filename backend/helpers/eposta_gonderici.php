@@ -1,5 +1,6 @@
 <?php
 
+// SMTP sunucusundan gelen çok satırlı yanıtı okuyup döndürür
 function smtpYanitOku($baglanti) {
     $yanit = '';
     while ($satir = fgets($baglanti, 515)) {
@@ -12,6 +13,7 @@ function smtpYanitOku($baglanti) {
     return $yanit;
 }
 
+// SMTP sunucusuna komut gönderir ve beklenen durum kodunu doğrular
 function smtpKomutGonder($baglanti, $komut, $beklenenKodlar) {
     if ($komut !== null) {
         fwrite($baglanti, $komut . "\r\n");
@@ -23,6 +25,7 @@ function smtpKomutGonder($baglanti, $komut, $beklenenKodlar) {
     return in_array($durumKodu, $beklenenKodlar, true);
 }
 
+// Verilen SMTP ayarlarıyla alıcıya UTF-8 destekli doğrulama e-postası gönderir
 function smtpEpostaGonder($ayarlar, $aliciEposta, $konu, $mesajIcerigi) {
     $host = trim($ayarlar['host'] ?? '');
     $port = (int) ($ayarlar['port'] ?? 587);

@@ -1,5 +1,6 @@
 <?php
 
+// Admin paneli özet kartları için toplam, giden, gelen ve gecikmeli/iptal sayılarını hesaplar
 function ucusIstatistikleriHesapla($ucuslar) {
     $sonuc = [
         'toplam' => count($ucuslar),

@@ -1,5 +1,6 @@
 <?php
 
+// Türkçe karakter uyumlu arama için metni küçük harfe normalize eder
 function aramayaUygunHaleGetir($metin) {
     $temiz = str_replace(['İ', 'I', 'ı'], ['i', 'i', 'i'], trim($metin));
 
@@ -10,6 +11,7 @@ function aramayaUygunHaleGetir($metin) {
     return strtolower($temiz);
 }
 
+// Uçuş listesini tür, durum ve arama metnine göre sunucu tarafında filtreler
 function ucuslariFiltrele($ucuslar, $tur = '', $durum = '', $arama = '') {
     $sonuc = [];
     $aranan = aramayaUygunHaleGetir($arama);

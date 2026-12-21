@@ -1,7 +1,8 @@
 <?php
 
-require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/veritabani_baglanti.php';
 
+// PostgreSQL users tablosundaki kayıtlı yolcuları (şifre hariç) listeler
 function kullanicilariOku() {
     $pdo = dbBaglan();
     if ($pdo === null) {
@@ -20,6 +21,7 @@ function kullanicilariOku() {
     }
 }
 
+// Verilen ID'ye sahip kullanıcıyı PostgreSQL users tablosundan siler
 function kullaniciSil($hedefId) {
     $pdo = dbBaglan();
     if ($pdo === null || !ctype_digit((string) $hedefId)) {

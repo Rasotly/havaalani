@@ -28,7 +28,7 @@ services:
       POSTGRES_PASSWORD: ercan_password
     volumes:
       - ercan_pgdata:/var/lib/postgresql/data
-      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./backend/db/veritabani_kurulum.sql:/docker-entrypoint-initdb.d/init.sql
 
 volumes:
   ercan_pgdata:
