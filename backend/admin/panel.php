@@ -1,36 +1,25 @@
 <?php
-// =====================================================================
-// ERCAN HAVALİMANI (ECN) - ADMİN UÇUŞ YÖNETİM PANELİ (backend/admin/panel.php)
-// =====================================================================
 
-// 1. OTURUM KONTROLÜ VE ÖNBELLEK ENGELLEME
 session_start();
 
-// Çıkış yapıldıktan sonra tarayıcı geri tuşuyla panelin önbellekten açılmasını engelle
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 
-// Giriş yapmamış kullanıcıyı otomatik olarak login.php sayfasına yönlendir
 if (empty($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
     header('Location: login.php');
     exit;
 }
 
-// Temel ayarlar
 $VERI_DOSYASI = __DIR__ . '/../data/flights.json';
-$ANA_SAYFA_URL = 'http://localhost:4141'; // Ana sayfa (Vite) adresi
+$ANA_SAYFA_URL = 'http://localhost:4141';
 $GECERLI_DURUMLAR = ['Zamanında', 'Gecikmeli', 'İptal', 'Kapı Kapandı'];
 $GECERLI_TURLER = ['giden', 'gelen'];
 
-// =====================================================================
-// 2. MODÜLLERİ DAHİL ET VE VERİLERİ OKU (backend/helpers/)
-// =====================================================================
 require_once __DIR__ . '/../helpers/ucus_islem.php';
 require_once __DIR__ . '/../helpers/istatistik.php';
 require_once __DIR__ . '/../helpers/filtre.php';
 require_once __DIR__ . '/../helpers/kullanici_islem.php';
 
-// Durum metnine göre uygun CSS rozet sınıfını döndürür
 function durumRozetSinifi($durum) {
     if ($durum === 'Zamanında') return 'rozet-zamaninda';
     if ($durum === 'Gecikmeli') return 'rozet-gecikmeli';
@@ -38,16 +27,11 @@ function durumRozetSinifi($durum) {
     return 'rozet-kapandi';
 }
 
-// Mevcut uçuşları dosyadan oku
 $ucuslar = ucuslariOku($VERI_DOSYASI);
 
-// =====================================================================
-// 3. FORM İŞLEMLERİ (EKLEME, DURUM GÜNCELLEME VE SİLME)
-// =====================================================================
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $islem = $_POST['islem'] ?? '';
 
-    // --- A) YENİ UÇUŞ EKLEME ---
     if ($islem === 'ekle') {
         $tur = $_POST['type'] ?? 'giden';
         $ucus_no = strtoupper(trim($_POST['flightNo'] ?? ''));
@@ -89,7 +73,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    // --- B) MEVCUT UÇUŞU SİLME ---
     if ($islem === 'sil') {
         $hedef_id = $_POST['id'] ?? '';
 
@@ -105,7 +88,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    // --- C) KAYITLI KULLANICIYI SİLME ---
     if ($islem === 'kullanici_sil') {
         $hedef_kullanici_id = $_POST['user_id'] ?? '';
 
@@ -120,19 +102,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Tek seferlik bildirim mesajlarını oturumdan al ve temizle
 $basari_mesaji = $_SESSION['basari_mesaji'] ?? '';
 $hata_mesaji = $_SESSION['hata_mesaji'] ?? '';
 unset($_SESSION['basari_mesaji'], $_SESSION['hata_mesaji']);
 
-// Özet kartları için uçuş istatistiklerini ve kayıtlı yolcuları PHP tarafında oku
 $istatistikler = ucusIstatistikleriHesapla($ucuslar);
 $kullanicilar = kullanicilariOku();
 
-// Aktif admin paneli sekmesi ("ucuslar" veya "yolcular")
 $aktif_sekme = ($_GET['sekme'] ?? 'ucuslar') === 'yolcular' ? 'yolcular' : 'ucuslar';
 
-// URL'den gelen $_GET parametreleriyle sunucu tarafında uçuşları filtrele
 $secili_tur = $_GET['tur'] ?? '';
 $secili_durum = $_GET['durum'] ?? '';
 $arama_metni = trim($_GET['ara'] ?? '');
@@ -159,9 +137,6 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
 </head>
 <body>
 
-    <!-- =========================================================
-         1. ÜST YÖNETİM ÇUBUĞU
-         ========================================================= -->
     <header class="admin-ust-bar">
         <div class="konteyner admin-bar-icerik">
             <div class="admin-baslik-grubu">
@@ -186,7 +161,6 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
     <main class="admin-icerik">
         <div class="konteyner">
 
-            <!-- İşlem Sonucu Bildirim Mesajları -->
             <?php if ($basari_mesaji !== ''): ?>
                 <div class="bildirim bildirim-basari" role="status">
                     <?php echo htmlspecialchars($basari_mesaji, ENT_QUOTES, 'UTF-8'); ?>
@@ -199,9 +173,6 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
                 </div>
             <?php endif; ?>
 
-            <!-- =========================================================
-                 1.5 ÖZET İSTATİSTİK KARTLARI (backend/istatistik.php)
-                 ========================================================= -->
             <section class="istatistik-izgara" aria-label="Uçuş Özet İstatistikleri">
                 <div class="istatistik-karti kart-lacivert">
                     <span class="istatistik-etiket">Toplam Uçuş</span>
@@ -234,9 +205,6 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
                 </div>
             </section>
 
-            <!-- =========================================================
-                 1.7 PANEL SEKMELERİ (UÇUŞ YÖNETİMİ / KAYITLI YOLCULAR)
-                 ========================================================= -->
             <nav class="panel-sekme-bar" aria-label="Admin Paneli Bölümleri">
                 <a
                     href="panel.php?sekme=ucuslar"
@@ -253,9 +221,7 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
             </nav>
 
             <?php if ($aktif_sekme === 'ucuslar'): ?>
-            <!-- =========================================================
-                 2. YENİ UÇUŞ EKLEME FORMU
-                 ========================================================= -->
+
             <section class="panel-karti">
                 <h2 class="kart-baslik">Yeni Uçuş Ekle</h2>
                 <p class="kart-alt-yazi">Eklediğiniz uçuşlar anında ana sayfadaki uçuş bilgi panosuna yansır.</p>
@@ -340,16 +306,12 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
                 </form>
             </section>
 
-            <!-- =========================================================
-                 3. MEVCUT UÇUŞLARI FİLTRELEME, LİSTELEME, GÜNCELLEME VE SİLME
-                 ========================================================= -->
             <section class="panel-karti">
                 <h2 class="kart-baslik">
                     Mevcut Uçuşlar (<?php echo $filtre_aktif_mi ? count($filtrelenmis_ucuslar) . ' / ' . count($ucuslar) : count($ucuslar); ?>)
                 </h2>
                 <p class="kart-alt-yazi">Sistemde kayıtlı uçuşları tür, durum veya anahtar kelimeye göre filtreleyip yönetebilirsiniz.</p>
 
-                <!-- Sunucu Tarafı Filtreleme Formu (method="GET" -> backend/helpers/filtre.php) -->
                 <form method="GET" action="panel.php" class="filtre-formu">
                     <input type="hidden" name="sekme" value="ucuslar">
                     <div class="form-grup">
@@ -452,7 +414,7 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
                                         </td>
                                         <td>
                                             <div class="islem-grubu">
-                                                <!-- Tüm Bilgileri (Uçuş No, Havayolu, Şehir, Saat, Tür, Durum) Düzenleme Linki -->
+
                                                 <a
                                                     href="duzenle.php?id=<?php echo urlencode($ucus_id); ?>"
                                                     class="buton buton-lacivert buton-kucuk"
@@ -460,7 +422,6 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
                                                     Düzenle
                                                 </a>
 
-                                                <!-- Uçuş Silme Formu -->
                                                 <form
                                                     method="POST"
                                                     action="panel.php"
@@ -484,9 +445,6 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
             </section>
             <?php else: ?>
 
-            <!-- =========================================================
-                 4. KAYITLI YOLCULAR / KULLANICILAR (PostgreSQL users tablosu)
-                 ========================================================= -->
             <section class="panel-karti" id="kayitli-kullanicilar">
                 <h2 class="kart-baslik">Kayıtlı Yolcular (<?php echo count($kullanicilar); ?>)</h2>
                 <p class="kart-alt-yazi">Ana sayfadaki Kayıt Ol formundan üye olan kullanıcılar PostgreSQL veritabanından canlı olarak listelenir.</p>

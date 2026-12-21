@@ -1,19 +1,12 @@
 <?php
-// =====================================================================
-// ERCAN HAVALİMANI (ECN) - ADMİN GİRİŞ SAYFASI (backend/admin/login.php)
-// =====================================================================
 
-// PHP oturumunu başlat
 session_start();
 
-// Yönetici giriş bilgileri (isteğe göre buradan kolayca değiştirilebilir)
 $ADMIN_KULLANICI_ADI = 'admin';
 $ADMIN_SIFRE = 'admin';
 
-// Ana sayfa adresi (Vite geliştirme sunucusu)
 $ANA_SAYFA_URL = 'http://localhost:4141';
 
-// Yönetici zaten giriş yaptıysa doğrudan admin paneline yönlendir
 if (!empty($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true) {
     header('Location: panel.php');
     exit;
@@ -22,13 +15,12 @@ if (!empty($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === tru
 $hata_mesaji = '';
 $girilen_kullanici = '';
 
-// Giriş formu POST edildiğinde kullanıcı adı ve şifreyi doğrula
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $girilen_kullanici = trim($_POST['kullanici_adi'] ?? '');
     $girilen_sifre = $_POST['sifre'] ?? '';
 
     if ($girilen_kullanici === $ADMIN_KULLANICI_ADI && $girilen_sifre === $ADMIN_SIFRE) {
-        // Bilgiler doğru: oturum kimliğini yenile ve admin oturumunu başlat
+
         session_regenerate_id(true);
         $_SESSION['admin_logged_in'] = true;
         $_SESSION['admin_username'] = $ADMIN_KULLANICI_ADI;
@@ -54,25 +46,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <main class="giris-sayfasi">
         <div class="giris-karti">
-            <!-- Kart Üstünde İki Renkli Kurumsal Şerit -->
+
             <div class="kurumsal-serit" aria-hidden="true"></div>
 
             <div class="giris-kart-icerik">
-                <!-- Logo ve Başlık Alanı -->
+
                 <div class="giris-logo-alani">
                     <img src="/frontend/public/logo.png" alt="Ercan Havalimanı Logosu" class="giris-logo-resim">
                     <h1>Admin Girişi</h1>
                     <p>Ercan Havalimanı (ECN) Uçuş Yönetim Paneli</p>
                 </div>
 
-                <!-- Hatalı Giriş Mesajı -->
                 <?php if ($hata_mesaji !== ''): ?>
                     <div class="bildirim bildirim-hata" role="alert">
                         <?php echo htmlspecialchars($hata_mesaji, ENT_QUOTES, 'UTF-8'); ?>
                     </div>
                 <?php endif; ?>
 
-                <!-- Yönetici Giriş Formu -->
                 <form method="POST" action="login.php">
                     <div class="form-grup">
                         <label for="kullanici_adi">Kullanıcı Adı</label>

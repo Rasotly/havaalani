@@ -1,4 +1,3 @@
-# PHP 8.2 + Apache imajı üzerine PostgreSQL PDO sürücüsünü (pdo_pgsql) kurar
 FROM php:8.2-apache
 
 RUN apt-get update \

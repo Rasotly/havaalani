@@ -1,9 +1,3 @@
--- =====================================================================
--- ERCAN HAVALİMANI (ECN) - POSTGRESQL VERİTABANI TABLOLARI
--- Docker ilk açıldığında otomatik olarak çalışır ve tabloları oluşturur.
--- =====================================================================
-
--- 1. KAYITLI YOLCULAR TABLOSU (Kayıt Ol formundan gelen kullanıcılar)
 CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
     name VARCHAR(120) NOT NULL,
@@ -15,7 +9,6 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- 2. UÇUŞ BİLGİLERİ TABLOSU (Admin panelinden yönetilen giden/gelen uçuşlar)
 CREATE TABLE IF NOT EXISTS flights (
     id SERIAL PRIMARY KEY,
     type VARCHAR(10) NOT NULL CHECK (type IN ('giden', 'gelen')),
@@ -27,7 +20,6 @@ CREATE TABLE IF NOT EXISTS flights (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Başlangıç örnek uçuş verileri (tablo boşsa eklenir)
 INSERT INTO flights (type, flight_no, airline, city, time, status)
 SELECT * FROM (VALUES
     ('giden', 'TK961', 'Turkish Airlines', 'Istanbul (IST)', '18:00', 'Zamanında'),

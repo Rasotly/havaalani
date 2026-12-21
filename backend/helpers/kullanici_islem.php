@@ -1,16 +1,7 @@
 <?php
-// =====================================================================
-// KAYITLI YOLCU (KULLANICI) İŞLEMLERİ MODÜLÜ (backend/helpers/kullanici_islem.php)
-// Admin panelinde PostgreSQL "users" tablosundaki kayıtlı kullanıcıları
-// listeleme ve silme işlemlerini PDO Prepared Statements ile yürütür.
-// =====================================================================
 
 require_once __DIR__ . '/db.php';
 
-/**
- * PostgreSQL "users" tablosundaki tüm kayıtlı kullanıcıları en yeniden eskiye sıralar.
- * Güvenlik için şifre özeti (password_hash) sorguya dahil edilmez.
- */
 function kullanicilariOku() {
     $pdo = dbBaglan();
     if ($pdo === null) {
@@ -29,9 +20,6 @@ function kullanicilariOku() {
     }
 }
 
-/**
- * Verilen ID'ye sahip kullanıcıyı PostgreSQL "users" tablosundan siler.
- */
 function kullaniciSil($hedefId) {
     $pdo = dbBaglan();
     if ($pdo === null || !ctype_digit((string) $hedefId)) {

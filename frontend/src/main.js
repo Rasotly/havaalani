@@ -1,16 +1,9 @@
 import './style.css';
 
-// =====================================================================
-// VARSAYILAN (YEDEK / FALLBACK) UÇUŞ VERİLERİ VE PHP API ADRESİ
-// PHP sunucusu çalışmıyorsa sayfa boş kalmaz, bu örnek veriler gösterilir.
-// =====================================================================
-
-// Docker/PHP sunucusu adresi: Vite geliştirme portundaysak localhost:8080 kullanılır
 const PHP_SUNUCU_URL = window.location.port === "4141" ? "http://localhost:8080" : "";
 const UCUS_API_URL = `${PHP_SUNUCU_URL}/backend/api/flights.php`;
 const AUTH_API_URL = `${PHP_SUNUCU_URL}/backend/api/auth.php`;
 
-// Ercan Havalimanı'ndan kalkacak (Giden Yolcu) varsayılan örnek uçuşlar
 const varsayilanGidenUcuslar = [
     { flightNo: "TK961", airline: "Turkish Airlines", city: "Istanbul (IST)", time: "18:00", status: "Zamanında" },
     { flightNo: "PC1853", airline: "Pegasus", city: "Izmir (ADB)", time: "18:30", status: "Gecikmeli" },
@@ -19,7 +12,6 @@ const varsayilanGidenUcuslar = [
     { flightNo: "TK963", airline: "Turkish Airlines", city: "Istanbul (IST)", time: "20:45", status: "Kapı Kapandı" }
 ];
 
-// Ercan Havalimanı'na inecek (Gelen Yolcu) varsayılan örnek uçuşlar
 const varsayilanGelenUcuslar = [
     { flightNo: "TK960", airline: "Turkish Airlines", city: "Istanbul (IST)", time: "17:20", status: "Zamanında" },
     { flightNo: "PC1852", airline: "Pegasus", city: "Izmir (ADB)", time: "17:55", status: "Gecikmeli" },
@@ -28,15 +20,9 @@ const varsayilanGelenUcuslar = [
     { flightNo: "PC1924", airline: "Pegasus", city: "Adana (COV)", time: "20:15", status: "İptal" }
 ];
 
-// Ekranda gösterilen aktif uçuş listeleri (API'den veri gelince güncellenir)
 let gidenUcuslar = [...varsayilanGidenUcuslar];
 let gelenUcuslar = [...varsayilanGelenUcuslar];
 
-// =====================================================================
-// YARDIMCI FONKSİYONLAR
-// =====================================================================
-
-// Arama sırasında büyük/küçük harf ve Türkçe karakter (İ/ı) farkını ortadan kaldırır
 function aramayaHazirla(metin) {
     return metin
         .toLocaleLowerCase("tr-TR")
@@ -44,7 +30,6 @@ function aramayaHazirla(metin) {
         .trim();
 }
 
-// Uçuş durumuna göre uygun rozet (badge) CSS sınıfını döndürür
 function durumRozetSinifiBul(durum) {
     if (durum === "Zamanında") return "rozet-zamaninda";
     if (durum === "Gecikmeli") return "rozet-gecikmeli";
@@ -53,14 +38,11 @@ function durumRozetSinifiBul(durum) {
     return "rozet-kapandi";
 }
 
-// Ercan Havalimanı (Lefkoşa) için Open-Meteo API adresi (API anahtarı gerektirmez)
 const HAVA_DURUMU_API_URL =
     "https://api.open-meteo.com/v1/forecast?latitude=35.1547&longitude=33.4961&current_weather=true";
 
-// İnternet yoksa veya API erişilemezse gösterilecek yedek hava durumu bilgisi
 const YEDEK_HAVA_DURUMU = "☀️ 21°C • Açık (ECN)";
 
-// Open-Meteo sayısal hava durumu kodunu (WMO) Türkçe açıklamaya ve emojiye çevirir
 function havaDurumuKoduCevir(kod) {
     if (kod === 0) return { ikon: "☀️", aciklama: "Açık" };
     if (kod >= 1 && kod <= 3) return { ikon: "⛅", aciklama: "Parçalı Bulutlu" };
@@ -73,14 +55,12 @@ function havaDurumuKoduCevir(kod) {
     return { ikon: "🌤️", aciklama: "Az Bulutlu" };
 }
 
-// Kıbrıs/Ercan yerel saatini (Europe/Nicosia) ve kısa tarihi her saniye günceller
 function canliSaatVeTarihBaslat(tarihElemani, saatElemani) {
     if (!saatElemani) return;
 
     function zamaniGuncelle() {
         const simdi = new Date();
 
-        // Ercan yerel saatini SS:DD:SS biçiminde yazdır
         saatElemani.textContent = simdi.toLocaleTimeString("tr-TR", {
             timeZone: "Europe/Nicosia",
             hour: "2-digit",
@@ -88,7 +68,6 @@ function canliSaatVeTarihBaslat(tarihElemani, saatElemani) {
             second: "2-digit"
         });
 
-        // Kısa tarihi (örn. 13 Aralık 2026) yazdır
         if (tarihElemani) {
             tarihElemani.textContent = simdi.toLocaleDateString("tr-TR", {
                 timeZone: "Europe/Nicosia",
@@ -99,15 +78,12 @@ function canliSaatVeTarihBaslat(tarihElemani, saatElemani) {
         }
     }
 
-    // Sayfa açılır açılmaz göster ve her 1 saniyede bir yenile
     zamaniGuncelle();
     const zamanlayici = setInterval(zamaniGuncelle, 1000);
 
-    // Sayfadan ayrılırken zamanlayıcıyı temizle
     window.addEventListener("beforeunload", () => clearInterval(zamanlayici));
 }
 
-// Open-Meteo servisinden Ercan Havalimanı anlık hava durumunu fetch() ile çeker
 async function havaDurumuGetir(havaElemani) {
     if (!havaElemani) return;
 
@@ -116,7 +92,6 @@ async function havaDurumuGetir(havaElemani) {
     try {
         const yanit = await fetch(HAVA_DURUMU_API_URL);
 
-        // HTTP yanıtı başarısızsa hata fırlatıp yedek (fallback) veriye geç
         if (!yanit.ok) {
             throw new Error("Hava durumu servisine ulaşılamadı.");
         }
@@ -132,24 +107,15 @@ async function havaDurumuGetir(havaElemani) {
         const ruzgar = Math.round(anlikHava.windspeed);
         const durum = havaDurumuKoduCevir(anlikHava.weathercode);
 
-        // Örn: "☀️ 22°C • Açık • Rüzgar: 12 km/s"
         havaElemani.textContent = `${durum.ikon} ${sicaklik}°C • ${durum.aciklama} • Rüzgar: ${ruzgar} km/s`;
     } catch (hata) {
-        // Çevrimdışı durumda veya API hatasında sayfa bozulmadan yedek bilgi gösterilir
+
         havaElemani.textContent = YEDEK_HAVA_DURUMU;
     }
 }
 
-// =====================================================================
-// KULLANICI OTURUMU YARDIMCI FONKSİYONLARI
-// Kayıt ve giriş işlemleri PHP + PostgreSQL (backend/api/auth.php)
-// üzerinden yapılır; sadece aktif oturum bilgisi F5 yenilemelerinde
-// hatırlanması için localStorage'da tutulur.
-// =====================================================================
-
 const AKTIF_KULLANICI_ANAHTAR = "ecn_current_user";
 
-// Aktif oturumdaki kullanıcı bilgisini localStorage'dan okur
 function aktifKullaniciyiGetir() {
     try {
         const veri = localStorage.getItem(AKTIF_KULLANICI_ANAHTAR);
@@ -159,7 +125,6 @@ function aktifKullaniciyiGetir() {
     }
 }
 
-// Giriş yapan kullanıcıyı sayfa yenilense de hatırlanması için localStorage'a yazar
 function aktifKullaniciyiKaydet(kullanici) {
     const oturumVerisi = {
         id: kullanici.id,
@@ -172,21 +137,16 @@ function aktifKullaniciyiKaydet(kullanici) {
     localStorage.setItem(AKTIF_KULLANICI_ANAHTAR, JSON.stringify(oturumVerisi));
 }
 
-// Çıkış yapıldığında aktif oturumu localStorage'dan siler
 function oturumuTemizle() {
     localStorage.removeItem(AKTIF_KULLANICI_ANAHTAR);
 }
 
-// Temel e-posta formatı doğrulaması yapar
 function epostaGecerliMi(eposta) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(eposta);
 }
 
-// =====================================================================
-// ANA UYGULAMA MANTIĞI (DOM YÜKLENDİĞİNDE ÇALIŞIR)
-// =====================================================================
 document.addEventListener("DOMContentLoaded", () => {
-    // Sayfadaki HTML elemanlarını seçiyoruz
+
     const flightsBody = document.getElementById("flights-body");
     const aramaFormu = document.getElementById("arama-formu");
     const aramaKutusu = document.getElementById("ucus-arama");
@@ -197,24 +157,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const canliSaatElemani = document.getElementById("canli-saat");
     const canliHavaElemani = document.getElementById("canli-hava");
 
-    // Ercan canlı yerel saat, tarih ve anlık hava durumunu başlat
     canliSaatVeTarihBaslat(canliTarihElemani, canliSaatElemani);
     havaDurumuGetir(canliHavaElemani);
 
-    // Kullanıcının o an seçtiği sekme ("giden" veya "gelen")
     let aktifSekme = "giden";
 
-    // Aktif sekmeye ve arama metnine göre tabloyu ekrana çizen fonksiyon
     function tabloGuncelle() {
         if (!flightsBody) return;
 
-        // 1. Aktif sekmeye göre doğru uçuş listesini seç
         const aktifListe = aktifSekme === "giden" ? gidenUcuslar : gelenUcuslar;
 
-        // 2. Arama kutusundaki metni al ve normalize et
         const arananMetin = aramayaHazirla(aramaKutusu ? aramaKutusu.value : "");
 
-        // 3. Uçuş numarası, havayolu veya şehir adına göre filtrele
         const filtrelenmisUcuslar = aktifListe.filter((ucus) => {
             if (!arananMetin) return true;
 
@@ -229,10 +183,8 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         });
 
-        // 4. Eski satırları temizle
         flightsBody.innerHTML = "";
 
-        // 5. Eşleşen uçuş yoksa kullanıcıya bilgi mesajı göster
         if (filtrelenmisUcuslar.length === 0) {
             flightsBody.innerHTML = `
                 <tr>
@@ -242,7 +194,6 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        // 6. Filtrelenen her uçuş için bir tablo satırı (tr) oluştur
         filtrelenmisUcuslar.forEach((ucus) => {
             const tr = document.createElement("tr");
             const rozetSinifi = durumRozetSinifiBul(ucus.status);
@@ -271,12 +222,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // "Giden Yolcu" ve "Gelen Yolcu" sekmelerine tıklama olayını bağla
     sekmeButonlari.forEach((buton) => {
         buton.addEventListener("click", () => {
             aktifSekme = buton.dataset.tur;
 
-            // Aktif sekme görünümünü güncelle
             sekmeButonlari.forEach((b) => {
                 b.classList.remove("aktif");
                 b.setAttribute("aria-selected", "false");
@@ -284,22 +233,18 @@ document.addEventListener("DOMContentLoaded", () => {
             buton.classList.add("aktif");
             buton.setAttribute("aria-selected", "true");
 
-            // Şehir sütun başlığını sekmeye göre değiştir
             if (sehirSutunBaslik) {
                 sehirSutunBaslik.textContent = aktifSekme === "giden" ? "Nereye" : "Nereden";
             }
 
-            // Tabloyu yeni sekmeye göre yeniden çiz
             tabloGuncelle();
         });
     });
 
-    // Arama kutusuna her harf yazıldığında tabloyu anında filtrele
     if (aramaKutusu) {
         aramaKutusu.addEventListener("input", tabloGuncelle);
     }
 
-    // "Ara" butonuna tıklandığında sayfa yenilenmesini engelle ve uçuş panosuna kaydır
     if (aramaFormu) {
         aramaFormu.addEventListener("submit", (event) => {
             event.preventDefault();
@@ -310,9 +255,8 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // PHP API (backend/api/flights.php) üzerinden güncel uçuşları çeker; ulaşamazsa yedek veriyi korur
     async function ucuslariSunucudanGetir() {
-        // Dosya doğrudan tarayıcıda (file://) açıldıysa yedek verilerle devam et
+
         if (window.location.protocol === "file:") {
             return;
         }
@@ -328,31 +272,25 @@ document.addEventListener("DOMContentLoaded", () => {
                 throw new Error("Beklenmeyen veri formatı.");
             }
 
-            // Gelen veriyi "giden" ve "gelen" listelerine ayır ve tabloyu yenile
             gidenUcuslar = tumUcuslar.filter((ucus) => ucus.type !== "gelen");
             gelenUcuslar = tumUcuslar.filter((ucus) => ucus.type === "gelen");
             tabloGuncelle();
         } catch {
-            // PHP sunucusu kapalıysa konsola hata basıp bozmadan varsayılan veriler gösterilir
+
             gidenUcuslar = [...varsayilanGidenUcuslar];
             gelenUcuslar = [...varsayilanGelenUcuslar];
             tabloGuncelle();
         }
     }
 
-    // Site doğrudan PHP sunucusundan açıldıysa Admin Paneli linkini göreceli yola ayarla
     const adminPaneliLink = document.getElementById("admin-paneli-link");
     if (adminPaneliLink && PHP_SUNUCU_URL === "" && window.location.protocol !== "file:") {
         adminPaneliLink.href = "/backend/admin/login.php";
     }
 
-    // Sayfa ilk açıldığında tabloyu çiz ve ardından PHP API'den canlı verileri çek
     tabloGuncelle();
     ucuslariSunucudanGetir();
 
-    // =================================================================
-    // YOLCU GİRİŞ YAP / KAYIT OL (AUTH) MODALI VE OTURUM YÖNETİMİ
-    // =================================================================
     const girisAcButon = document.getElementById("giris-ac-buton");
     const kullaniciAlani = document.getElementById("kullanici-alani");
     const kullaniciSelamlama = document.getElementById("kullanici-selamlama");
@@ -382,24 +320,20 @@ document.addEventListener("DOMContentLoaded", () => {
     const kodTekrarGonderButon = document.getElementById("kod-tekrar-gonder");
     const dogrulamaGeriButon = document.getElementById("dogrulama-geri-buton");
 
-    // E-posta onayı bekleyen form verisi (yeni kod istemek için geçici tutulur; kod yalnızca PHP oturumundadır)
     let bekleyenFormVerisi = null;
 
-    // Form içi hata veya başarı mesajı gösterir
     function authMesajGoster(metin, tur) {
         if (!authMesajKutusu) return;
         authMesajKutusu.textContent = metin;
         authMesajKutusu.className = `auth-mesaj ${tur}`;
     }
 
-    // Form içi mesaj kutusunu gizler
     function authMesajTemizle() {
         if (!authMesajKutusu) return;
         authMesajKutusu.textContent = "";
         authMesajKutusu.className = "auth-mesaj gizli";
     }
 
-    // Navbar'ı kullanıcının oturum durumuna göre günceller
     function navbarOturumGuncelle() {
         const aktifKullanici = aktifKullaniciyiGetir();
 
@@ -416,7 +350,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Modal içinde "Giriş Yap" veya "Kayıt Ol" sekmesini aktif eder
     function authSekmeDegistir(hedefSekme, mesajiKoru = false) {
         if (!mesajiKoru) {
             authMesajTemizle();
@@ -433,13 +366,11 @@ document.addEventListener("DOMContentLoaded", () => {
             kayitFormu.classList.toggle("gizli", hedefSekme !== "kayit");
         }
 
-        // Sekme değiştiğinde doğrulama ekranını gizle
         if (dogrulamaFormu) {
             dogrulamaFormu.classList.add("gizli");
         }
     }
 
-    // Auth modalını açar
     function modalAc() {
         if (!authModal) return;
         bekleyenFormVerisi = null;
@@ -447,7 +378,6 @@ document.addEventListener("DOMContentLoaded", () => {
         authModal.classList.remove("gizli");
     }
 
-    // Auth modalını kapatır ve mesajları sıfırlar
     function modalKapat() {
         if (!authModal) return;
         bekleyenFormVerisi = null;
@@ -456,17 +386,14 @@ document.addEventListener("DOMContentLoaded", () => {
         authMesajTemizle();
     }
 
-    // Navbar "Giriş Yap" butonuna tıklayınca modalı aç
     if (girisAcButon) {
         girisAcButon.addEventListener("click", modalAc);
     }
 
-    // Kapatma (X) butonuna tıklayınca modalı kapat
     if (modalKapatButon) {
         modalKapatButon.addEventListener("click", modalKapat);
     }
 
-    // Karartılmış dış alana tıklayınca modalı kapat
     if (authModal) {
         authModal.addEventListener("click", (event) => {
             if (event.target === authModal) {
@@ -475,21 +402,18 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // ESC tuşuna basılınca açık olan modalı kapat
     document.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && authModal && !authModal.classList.contains("gizli")) {
             modalKapat();
         }
     });
 
-    // Modal içi "Giriş Yap" / "Kayıt Ol" sekmelerine tıklama olayını bağla
     authSekmeButonlari.forEach((buton) => {
         buton.addEventListener("click", () => {
             authSekmeDegistir(buton.dataset.authSekme);
         });
     });
 
-    // Giriş formundaki şifre göster/gizle göz ikonunu çalıştır
     if (sifreGosterButon && girisSifreInput) {
         sifreGosterButon.addEventListener("click", () => {
             const gizliMi = girisSifreInput.type === "password";
@@ -499,7 +423,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Giriş Yap formu doğrulama ve PHP + PostgreSQL üzerinden oturum açma
     if (girisFormu) {
         girisFormu.addEventListener("submit", async (event) => {
             event.preventDefault();
@@ -530,7 +453,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     return;
                 }
 
-                // Oturumu kaydet, Navbar'ı güncelle ve modalı kapat
                 aktifKullaniciyiKaydet(sonuc.user);
                 girisFormu.reset();
                 girisSifreInput.type = "password";
@@ -543,7 +465,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // 1. Adım: PHP sunucusuna (send_code) istek atıp MX/çift kayıt kontrolü ve 6 haneli OTP gönderimi başlatır
     async function dogrulamaKoduIste(adSoyad, eposta, sifre, sifreTekrar) {
         const yanit = await fetch(AUTH_API_URL, {
             method: "POST",
@@ -562,7 +483,6 @@ document.addEventListener("DOMContentLoaded", () => {
         return { ok: yanit.ok && sonuc.ok, sonuc };
     }
 
-    // Kayıt Ol formu: ön doğrulamaları yapıp PHP üzerinden 6 haneli doğrulama kodu ister
     if (kayitFormu) {
         kayitFormu.addEventListener("submit", async (event) => {
             event.preventDefault();
@@ -605,7 +525,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     return;
                 }
 
-                // Kod PHP oturumunda saklandı; kullanıcıyı 2. adıma (kod giriş ekranı) geçir
                 bekleyenFormVerisi = { adSoyad, eposta, sifre, sifreTekrar };
                 kayitFormu.classList.add("gizli");
                 if (dogrulamaFormu) dogrulamaFormu.classList.remove("gizli");
@@ -634,7 +553,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // 2. Adım: Girilen 6 haneli kodu PHP oturumundaki kodla doğrulayıp kaydı tamamlar
     if (dogrulamaFormu) {
         dogrulamaFormu.addEventListener("submit", async (event) => {
             event.preventDefault();
@@ -668,7 +586,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     return;
                 }
 
-                // Kayıt tamamlandı: formları sıfırla ve Giriş Yap sekmesine yönlendir
                 const kayitliEposta = sonuc.email || (bekleyenFormVerisi ? bekleyenFormVerisi.eposta : "");
                 bekleyenFormVerisi = null;
                 kayitFormu.reset();
@@ -687,7 +604,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // "Yeni Kod Gönder" butonu -> PHP üzerinden yeni 6 haneli kod üretip gönderir
     if (kodTekrarGonderButon) {
         kodTekrarGonderButon.addEventListener("click", async () => {
             if (!bekleyenFormVerisi) {
@@ -717,7 +633,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // "Bilgileri Düzenle / Geri Dön" butonu -> kayıt formuna geri döner
     if (dogrulamaGeriButon) {
         dogrulamaGeriButon.addEventListener("click", () => {
             authMesajTemizle();
@@ -726,7 +641,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // "Çıkış Yap" butonuna basıldığında hem tarayıcı hem PHP oturumunu kapat
     if (cikisButon) {
         cikisButon.addEventListener("click", () => {
             oturumuTemizle();
@@ -740,9 +654,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // =================================================================
-    // YOLCU PROFİL DÜZENLEME VE ŞİFRE DEĞİŞTİRME MODALI
-    // =================================================================
     const profilAcButon = document.getElementById("profil-ac-buton");
     const profilModal = document.getElementById("profil-modal");
     const profilModalKapatButon = document.getElementById("profil-modal-kapat");
@@ -798,7 +709,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (profilSehirInput) profilSehirInput.value = kullanici.city || "";
     }
 
-    // "Merhaba, ..." butonuna basınca profil modalını aç ve güncel veriyi sunucudan çek
     async function profilModalAc() {
         const aktif = aktifKullaniciyiGetir();
         if (!aktif || !profilModal) return;
@@ -807,7 +717,6 @@ document.addEventListener("DOMContentLoaded", () => {
         profilFormunuDoldur(aktif);
         profilModal.classList.remove("gizli");
 
-        // Sunucudan (PostgreSQL / users.json) en güncel profil bilgilerini tazele
         try {
             const yanit = await fetch(AUTH_API_URL, {
                 method: "POST",
@@ -822,7 +731,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 navbarOturumGuncelle();
             }
         } catch {
-            // Sunucuya ulaşılamazsa mevcut kayıtlı verilerle form açık kalır
+
         }
     }
 
@@ -861,7 +770,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // Profil Bilgilerini Güncelleme Formu (Ad Soyad, Telefon, Doğum Tarihi, Şehir)
     if (profilBilgiFormu) {
         profilBilgiFormu.addEventListener("submit", async (event) => {
             event.preventDefault();
@@ -905,7 +813,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     return;
                 }
 
-                // Navbar selamlamasını ve tarayıcı oturumunu anında güncelle
                 aktifKullaniciyiKaydet(sonuc.user);
                 navbarOturumGuncelle();
                 profilMesajGoster(sonuc.message || "Profil bilgileriniz güncellendi.", "basari");
@@ -920,7 +827,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Şifre Değiştirme Formu
     if (profilSifreFormu) {
         profilSifreFormu.addEventListener("submit", async (event) => {
             event.preventDefault();
@@ -985,14 +891,8 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Sayfa açıldığında mevcut oturumu kontrol et
     navbarOturumGuncelle();
 
-    // =================================================================
-    // HAVALİMANI HİZMET KARTLARI BİLGİ MODALLARI (4 KART ORTAK YÖNETİM)
-    // =================================================================
-
-    // Bir hizmet kartını kendi sekmeli bilgi modalına bağlayan ortak fonksiyon
     function hizmetModaliBagla(kartId, modalId) {
         const kart = document.getElementById(kartId);
         const modal = document.getElementById(modalId);
@@ -1002,7 +902,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const sekmeButonlari = modal.querySelectorAll(".hizmet-sekme-buton");
         const paneller = modal.querySelectorAll(".hizmet-panel");
 
-        // Modal içindeki sekmeler arasında geçiş yapar
         function sekmeSec(hedefPanelId) {
             sekmeButonlari.forEach((buton) => {
                 const seciliMi = buton.dataset.hedefPanel === hedefPanelId;
@@ -1015,7 +914,6 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }
 
-        // Modalı ilk sekme aktif olacak şekilde açar
         function modalAc() {
             if (sekmeButonlari.length > 0) {
                 sekmeSec(sekmeButonlari[0].dataset.hedefPanel);
@@ -1023,12 +921,10 @@ document.addEventListener("DOMContentLoaded", () => {
             modal.classList.remove("gizli");
         }
 
-        // Modalı kapatır
         function modalKapat() {
             modal.classList.add("gizli");
         }
 
-        // Karta tıklayınca veya klavyeden Enter/Space basınca aç
         kart.addEventListener("click", modalAc);
         kart.addEventListener("keydown", (event) => {
             if (event.key === "Enter" || event.key === " ") {
@@ -1037,7 +933,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-        // Kapatma (X) butonu, karartılmış dış alan ve ESC tuşuyla kapat
         if (kapatButonu) {
             kapatButonu.addEventListener("click", modalKapat);
         }
@@ -1054,7 +949,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-        // Sekme butonlarına tıklama olayını bağla
         sekmeButonlari.forEach((buton) => {
             buton.addEventListener("click", () => {
                 sekmeSec(buton.dataset.hedefPanel);
@@ -1062,7 +956,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // 4 hizmet kartının tamamını ilgili bilgi modallarına bağla
     hizmetModaliBagla("ulasim", "ulasim-modal");
     hizmetModaliBagla("yeme-icme-kart", "yeme-icme-modal");
     hizmetModaliBagla("yolcu-hizmetleri-kart", "yolcu-hizmetleri-modal");

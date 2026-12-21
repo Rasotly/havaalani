@@ -1,11 +1,5 @@
 <?php
-// =====================================================================
-// ERCAN HAVALİMANI (ECN) - UÇUŞ DÜZENLEME SAYFASI (backend/admin/duzenle.php)
-// Seçilen uçuşun tüm bilgilerini (Tür, Uçuş No, Havayolu, Şehir, Saat,
-// Durum) güncellemek için kullanılır.
-// =====================================================================
 
-// 1. OTURUM KONTROLÜ VE ÖNBELLEK ENGELLEME
 session_start();
 
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
@@ -16,18 +10,15 @@ if (empty($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true
     exit;
 }
 
-// Uçuş okuma, bulma ve güncelleme yardımcı modülünü dahil et
 require_once __DIR__ . '/../helpers/ucus_islem.php';
 
 $VERI_DOSYASI = __DIR__ . '/../data/flights.json';
 $GECERLI_DURUMLAR = ['Zamanında', 'Gecikmeli', 'İptal', 'Kapı Kapandı'];
 $GECERLI_TURLER = ['giden', 'gelen'];
 
-// Düzenlenecek uçuşun ID'sini GET veya POST üzerinden al ve veritabanından bul
 $hedef_id = $_POST['id'] ?? ($_GET['id'] ?? '');
 $ucus = ucusBul($VERI_DOSYASI, $hedef_id);
 
-// Geçersiz ID gelirse kullanıcıyı uyarı ile admin paneline geri gönder
 if ($ucus === null) {
     $_SESSION['hata_mesaji'] = 'Düzenlenmek istenen uçuş bulunamadı.';
     header('Location: panel.php');
@@ -36,7 +27,6 @@ if ($ucus === null) {
 
 $hata_mesaji = '';
 
-// 2. FORM GÖNDERİLDİĞİNDE TÜM UÇUŞ BİLGİLERİNİ GÜNCELLE
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $tur = $_POST['type'] ?? 'giden';
     $ucus_no = strtoupper(trim($_POST['flightNo'] ?? ''));
@@ -57,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($ucus_no === '' || $havayolu === '' || $sehir === '' || $saat === '') {
         $hata_mesaji = 'Lütfen tüm alanları eksiksiz doldurun.';
-        // Kullanıcının girdiği değerleri formda koru
+
         $ucus = [
             'id' => $hedef_id,
             'type' => $tur,
@@ -99,7 +89,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
 
-    <!-- Üst Yönetim Çubuğu -->
     <header class="admin-ust-bar">
         <div class="konteyner admin-bar-icerik">
             <div class="admin-baslik-grubu">
@@ -130,7 +119,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             <?php endif; ?>
 
-            <!-- Uçuş Bilgilerini Düzenleme Kartı -->
             <section class="panel-karti">
                 <h2 class="kart-baslik">
                     Uçuş Bilgilerini Düzenle: <?php echo htmlspecialchars($ucus['flightNo'] ?? '', ENT_QUOTES, 'UTF-8'); ?>

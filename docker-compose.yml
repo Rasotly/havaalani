@@ -1,5 +1,4 @@
 services:
-  # PHP + Apache Sunucusu (http://localhost:8080)
   web-server:
     build:
       context: ./backend
@@ -18,7 +17,6 @@ services:
     depends_on:
       - db
 
-  # PostgreSQL Veritabanı (DBeaver bağlantısı için localhost:5433)
   db:
     image: postgres:16-alpine
     container_name: ercan_airport_db

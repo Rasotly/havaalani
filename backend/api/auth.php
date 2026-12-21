@@ -1,34 +1,20 @@
 <?php
-// =====================================================================
-// E-POSTA DOĞRULAMALI (OTP) YOLCU KAYIT VE GİRİŞ API'Sİ (backend/api/auth.php)
-// =====================================================================
-// SMTP KURULUM NOTU (Gerçek E-posta Gönderimi İçin):
-// 1. Gmail kullanıyorsanız Google Hesabım -> Güvenlik -> 2 Adımlı Doğrulama açın.
-// 2. "Uygulama Şifreleri" (App Passwords) kısmından 16 haneli şifre oluşturun.
-// 3. Aşağıdaki $SMTP_USER ve $SMTP_PASS alanlarına bilgilerinizi yazın.
-// 4. Yerel testte SMTP olmadan denemek isterseniz $LOCAL_TEST_LOG = true yapın;
-//    kod ekranda gösterilmez, yalnızca backend/logs/mail_log.txt dosyasına yazılır.
-// =====================================================================
 
-// --- KOLAYCA DÜZENLENEBİLİR SMTP VE TEST AYARLARI ---
 $SMTP_AYARLARI = [
-    'host' => 'smtp.gmail.com',     // SMTP sunucu adresi (örn. smtp.gmail.com)
-    'port' => 587,                  // 587 (STARTTLS) veya 465 (SSL)
-    'user' => '',                   // Gönderici e-posta adresiniz (örn. adiniz@gmail.com)
-    'pass' => '',                   // 16 haneli Gmail Uygulama Şifresi
+    'host' => 'smtp.gmail.com',
+    'port' => 587,
+    'user' => '',
+    'pass' => '',
     'from_name' => 'Ercan Havalimanı (ECN)'
 ];
 
-// Yalnızca yerel testte true yapılırsa kodu backend/logs/mail_log.txt dosyasına yazar
 $LOCAL_TEST_LOG = false;
 
-// --- CORS VE PHP OTURUM (SESSION) AYARLARI ---
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
 header('Access-Control-Allow-Credentials: true');
 
-// Vite (localhost:4141) ile PHP (localhost:8080) arasında oturum çerezinin çalışması için
 $gelen_origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 if ($gelen_origin !== '') {
     header("Access-Control-Allow-Origin: {$gelen_origin}");
@@ -45,7 +31,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-// Geçici doğrulama kodunu ve deneme hakkını saklamak için PHP oturumunu başlat
 session_start();
 
 require_once __DIR__ . '/../helpers/db.php';
@@ -54,11 +39,6 @@ require_once __DIR__ . '/../helpers/mail_gonder.php';
 $USERS_JSON_DOSYASI = __DIR__ . '/../data/users.json';
 $LOG_DOSYASI = __DIR__ . '/../logs/mail_log.txt';
 
-// =====================================================================
-// YARDIMCI FONKSİYONLAR
-// =====================================================================
-
-// backend/data/users.json dosyasını okuyup kullanıcı dizisini döndürür
 function jsonKullanicilariOku($dosyaYolu) {
     if (!file_exists($dosyaYolu)) {
         return [];
@@ -69,7 +49,6 @@ function jsonKullanicilariOku($dosyaYolu) {
     return is_array($liste) ? $liste : [];
 }
 
-// Kullanıcı listesini düzenli JSON formatında backend/data/users.json dosyasına yazar
 function jsonKullanicilariKaydet($dosyaYolu, $liste) {
     $klasor = dirname($dosyaYolu);
     if (!is_dir($klasor)) {
@@ -80,8 +59,6 @@ function jsonKullanicilariKaydet($dosyaYolu, $liste) {
     return file_put_contents($dosyaYolu, $jsonMetni) !== false;
 }
 
-// 1. E-POSTA FORMATI VE ALAN ADI MX KAYDI KONTROLÜ
-// Geçersiz formatı ve mail alamayan sahte domainleri (örn. @olmayandomain123.com) engeller.
 function epostaGecerliVeAktifMi($eposta) {
     if (!filter_var($eposta, FILTER_VALIDATE_EMAIL)) {
         return false;
@@ -97,10 +74,8 @@ function epostaGecerliVeAktifMi($eposta) {
     return true;
 }
 
-// 2. ÇİFT KAYIT (MÜKERRER E-POSTA) KONTROLÜ
-// Hem data/users.json hem de bağlıysa PostgreSQL users tablosunda büyük/küçük harf duyarsız kontrol yapar.
 function epostaKayitliMi($eposta, $jsonDosyasi, $pdo) {
-    // Önce data/users.json içinde ara
+
     $jsonKullanicilar = jsonKullanicilariOku($jsonDosyasi);
     foreach ($jsonKullanicilar as $kullanici) {
         if (strtolower(trim($kullanici['email'] ?? '')) === $eposta) {
@@ -108,7 +83,6 @@ function epostaKayitliMi($eposta, $jsonDosyasi, $pdo) {
         }
     }
 
-    // PostgreSQL bağlantısı aktifse users tablosunda da kontrol et
     if ($pdo !== null) {
         try {
             $kontrol = $pdo->prepare('SELECT id FROM users WHERE LOWER(email) = :email');
@@ -117,18 +91,16 @@ function epostaKayitliMi($eposta, $jsonDosyasi, $pdo) {
                 return true;
             }
         } catch (PDOException $e) {
-            // Veritabanı hatasında JSON kontrolü yeterli kabul edilir
+
         }
     }
 
     return false;
 }
 
-// 3. DOĞRULANMIŞ KULLANICIYI KAYDETME (data/users.json + PostgreSQL users)
 function dogrulanmisKullaniciyiKaydet($adSoyad, $eposta, $sifreHash, $jsonDosyasi, $pdo) {
     $kayitTarihi = date('Y-m-d H:i:s');
 
-    // data/users.json dosyasına ekle
     $jsonKullanicilar = jsonKullanicilariOku($jsonDosyasi);
     $jsonKullanicilar[] = [
         'id' => uniqid('usr_'),
@@ -142,7 +114,6 @@ function dogrulanmisKullaniciyiKaydet($adSoyad, $eposta, $sifreHash, $jsonDosyas
     ];
     $jsonBasarili = jsonKullanicilariKaydet($jsonDosyasi, $jsonKullanicilar);
 
-    // PostgreSQL veritabanı açıksa users tablosuna da kaydet (DBeaver ve Admin Paneli için)
     if ($pdo !== null) {
         try {
             $ekle = $pdo->prepare(
@@ -154,14 +125,13 @@ function dogrulanmisKullaniciyiKaydet($adSoyad, $eposta, $sifreHash, $jsonDosyas
                 ':hash' => $sifreHash
             ]);
         } catch (PDOException $e) {
-            // DB kaydı başarısız olursa JSON kaydı devam eder
+
         }
     }
 
     return $jsonBasarili;
 }
 
-// 4. DOĞRULAMA KODUNU E-POSTA İLE GÖNDERME (VEYA YEREL TEST LOGUNA YAZMA)
 function dogrulamaKoduMailGonder($adSoyad, $eposta, $kod, $smtpAyarlari, $yerelLogAcik, $logDosyasi) {
     $konu = 'Ercan Havalimanı (ECN) - 6 Haneli Doğrulama Kodunuz';
     $mesaj = "Merhaba {$adSoyad},\n\n"
@@ -172,12 +142,10 @@ function dogrulamaKoduMailGonder($adSoyad, $eposta, $kod, $smtpAyarlari, $yerelL
         . "İyi yolculuklar dileriz,\n"
         . "Ercan Havalimanı (ECN) Bilgi Sistemi";
 
-    // Gerçek SMTP ayarları girilmişse SMTP üzerinden e-posta gönder
     if ($smtpAyarlari['user'] !== '' && $smtpAyarlari['pass'] !== '') {
         return smtpEpostaGonder($smtpAyarlari, $eposta, $konu, $mesaj);
     }
 
-    // Yalnızca $LOCAL_TEST_LOG = true yapıldığında yerel test log dosyasına yaz (ekrana asla dönülmez)
     if ($yerelLogAcik === true) {
         $klasor = dirname($logDosyasi);
         if (!is_dir($klasor)) {
@@ -190,7 +158,6 @@ function dogrulamaKoduMailGonder($adSoyad, $eposta, $kod, $smtpAyarlari, $yerelL
     return false;
 }
 
-// 5. E-POSTA İLE KULLANICI BULMA (PostgreSQL öncelikli, yoksa data/users.json)
 function kullaniciEpostaIleBul($eposta, $jsonDosyasi, $pdo) {
     if ($pdo !== null) {
         try {
@@ -205,7 +172,7 @@ function kullaniciEpostaIleBul($eposta, $jsonDosyasi, $pdo) {
                 return $kayit;
             }
         } catch (PDOException $e) {
-            // Veritabanı kapalıysa JSON'dan devam et
+
         }
     }
 
@@ -219,7 +186,6 @@ function kullaniciEpostaIleBul($eposta, $jsonDosyasi, $pdo) {
     return null;
 }
 
-// 6. PROFİL BİLGİLERİNİ GÜNCELLEME (PostgreSQL users + data/users.json)
 function kullaniciProfilGuncelle($eposta, $adSoyad, $telefon, $dogumTarihi, $sehir, $jsonDosyasi, $pdo) {
     $guncellendi = false;
 
@@ -241,7 +207,7 @@ function kullaniciProfilGuncelle($eposta, $adSoyad, $telefon, $dogumTarihi, $seh
                 $guncellendi = true;
             }
         } catch (PDOException $e) {
-            // Veritabanı hatasında JSON güncellemesi denenir
+
         }
     }
 
@@ -262,7 +228,6 @@ function kullaniciProfilGuncelle($eposta, $adSoyad, $telefon, $dogumTarihi, $seh
     return $guncellendi;
 }
 
-// 7. KULLANICI ŞİFRESİNİ GÜNCELLEME (PostgreSQL users + data/users.json)
 function kullaniciSifreGuncelle($eposta, $yeniHash, $jsonDosyasi, $pdo) {
     $guncellendi = false;
 
@@ -274,7 +239,7 @@ function kullaniciSifreGuncelle($eposta, $yeniHash, $jsonDosyasi, $pdo) {
                 $guncellendi = true;
             }
         } catch (PDOException $e) {
-            // JSON yedeğine devam et
+
         }
     }
 
@@ -292,9 +257,6 @@ function kullaniciSifreGuncelle($eposta, $yeniHash, $jsonDosyasi, $pdo) {
     return $guncellendi;
 }
 
-// =====================================================================
-// İSTEK GÖVDESİNİ OKU VE İŞLEME YÖNLENDİR
-// =====================================================================
 $gelen_veri = json_decode(file_get_contents('php://input'), true);
 if (!is_array($gelen_veri)) {
     http_response_code(400);
@@ -305,16 +267,12 @@ if (!is_array($gelen_veri)) {
 $islem = $gelen_veri['action'] ?? '';
 $pdo = dbBaglan();
 
-// =====================================================================
-// ADIM 1: FORM DOĞRULAMA + 6 HANELİ KOD ÜRETME VE GÖNDERME (send_code)
-// =====================================================================
 if ($islem === 'send_code') {
     $ad_soyad = trim($gelen_veri['name'] ?? '');
     $eposta = strtolower(trim($gelen_veri['email'] ?? ''));
     $sifre = (string) ($gelen_veri['password'] ?? '');
     $sifre_tekrar = (string) ($gelen_veri['password_confirm'] ?? '');
 
-    // Temel alan kontrolleri
     if ($ad_soyad === '' || $eposta === '' || $sifre === '' || $sifre_tekrar === '') {
         http_response_code(400);
         echo json_encode(['ok' => false, 'message' => 'Lütfen tüm alanları eksiksiz doldurun.'], JSON_UNESCAPED_UNICODE);
@@ -333,7 +291,6 @@ if ($islem === 'send_code') {
         exit;
     }
 
-    // E-posta formatı ve alan adı MX kaydı doğrulaması
     if (!epostaGecerliVeAktifMi($eposta)) {
         http_response_code(400);
         echo json_encode([
@@ -343,7 +300,6 @@ if ($islem === 'send_code') {
         exit;
     }
 
-    // Aynı e-posta ile çift kayıt engeli
     if (epostaKayitliMi($eposta, $USERS_JSON_DOSYASI, $pdo)) {
         http_response_code(409);
         echo json_encode([
@@ -353,11 +309,9 @@ if ($islem === 'send_code') {
         exit;
     }
 
-    // Güvenli 6 haneli rastgele doğrulama kodu (OTP) üret ve şifreyi hashle
     $dogrulama_kodu = (string) random_int(100000, 999999);
     $sifre_hash = password_hash($sifre, PASSWORD_DEFAULT);
 
-    // Kodu e-posta ile gönder; gönderilemezse kayıt adımına geçmeye izin verme
     $mail_gonderildi = dogrulamaKoduMailGonder(
         $ad_soyad,
         $eposta,
@@ -376,7 +330,6 @@ if ($islem === 'send_code') {
         exit;
     }
 
-    // Kullanıcı henüz data/users.json'a kaydedilmez; geçici bilgiler PHP oturumunda 5 dk tutulur
     $_SESSION['pending_register'] = [
         'name' => $ad_soyad,
         'email' => $eposta,
@@ -394,13 +347,9 @@ if ($islem === 'send_code') {
     exit;
 }
 
-// =====================================================================
-// ADIM 2: 6 HANELİ KODU DOĞRULAMA VE KAYDI TAMAMLAMA (verify_register)
-// =====================================================================
 if ($islem === 'verify_register') {
     $girilen_kod = trim((string) ($gelen_veri['code'] ?? ''));
 
-    // Oturumda bekleyen bir kayıt isteği yoksa hata döndür
     if (empty($_SESSION['pending_register'])) {
         http_response_code(400);
         echo json_encode([
@@ -412,7 +361,6 @@ if ($islem === 'verify_register') {
 
     $bekleyen = $_SESSION['pending_register'];
 
-    // 5 dakikalık süre dolduysa veya deneme hakkı bittiyse geçici oturumu sil
     if (time() > (int) $bekleyen['expires_at'] || (int) $bekleyen['attempts_left'] <= 0) {
         unset($_SESSION['pending_register']);
         http_response_code(400);
@@ -423,7 +371,6 @@ if ($islem === 'verify_register') {
         exit;
     }
 
-    // Kod eşleşmiyorsa deneme hakkını azalt ve kullanıcıyı KESİNLİKLE kaydetme
     if (!hash_equals((string) $bekleyen['code'], $girilen_kod)) {
         $_SESSION['pending_register']['attempts_left'] = (int) $bekleyen['attempts_left'] - 1;
         $kalan_hak = $_SESSION['pending_register']['attempts_left'];
@@ -448,7 +395,6 @@ if ($islem === 'verify_register') {
         exit;
     }
 
-    // Kod doğru: son kez çift kayıt kontrolü yap
     if (epostaKayitliMi($bekleyen['email'], $USERS_JSON_DOSYASI, $pdo)) {
         unset($_SESSION['pending_register']);
         http_response_code(409);
@@ -459,7 +405,6 @@ if ($islem === 'verify_register') {
         exit;
     }
 
-    // Kullanıcıyı data/users.json dosyasına ve PostgreSQL veritabanına kaydet
     $kaydedildi = dogrulanmisKullaniciyiKaydet(
         $bekleyen['name'],
         $bekleyen['email'],
@@ -488,9 +433,6 @@ if ($islem === 'verify_register') {
     exit;
 }
 
-// =====================================================================
-// ADIM 3: YOLCU GİRİŞİ (login) - password_verify() İLE DOĞRULAMA
-// =====================================================================
 if ($islem === 'login') {
     $eposta = strtolower(trim($gelen_veri['email'] ?? ''));
     $sifre = (string) ($gelen_veri['password'] ?? '');
@@ -525,9 +467,6 @@ if ($islem === 'login') {
     exit;
 }
 
-// =====================================================================
-// ADIM 4: PROFİL BİLGİLERİNİ GETİRME (get_profile)
-// =====================================================================
 if ($islem === 'get_profile') {
     $eposta = strtolower(trim($_SESSION['user_email'] ?? ($gelen_veri['email'] ?? '')));
 
@@ -558,9 +497,6 @@ if ($islem === 'get_profile') {
     exit;
 }
 
-// =====================================================================
-// ADIM 5: PROFİL BİLGİLERİNİ GÜNCELLEME (update_profile)
-// =====================================================================
 if ($islem === 'update_profile') {
     $eposta = strtolower(trim($_SESSION['user_email'] ?? ($gelen_veri['email'] ?? '')));
     $ad_soyad = trim($gelen_veri['name'] ?? '');
@@ -610,9 +546,6 @@ if ($islem === 'update_profile') {
     exit;
 }
 
-// =====================================================================
-// ADIM 6: ŞİFRE DEĞİŞTİRME (change_password)
-// =====================================================================
 if ($islem === 'change_password') {
     $eposta = strtolower(trim($_SESSION['user_email'] ?? ($gelen_veri['email'] ?? '')));
     $mevcut_sifre = (string) ($gelen_veri['current_password'] ?? '');
@@ -660,9 +593,6 @@ if ($islem === 'change_password') {
     exit;
 }
 
-// =====================================================================
-// ADIM 7: ÇIKIŞ YAPMA (logout)
-// =====================================================================
 if ($islem === 'logout') {
     unset($_SESSION['user_email']);
     echo json_encode(['ok' => true], JSON_UNESCAPED_UNICODE);

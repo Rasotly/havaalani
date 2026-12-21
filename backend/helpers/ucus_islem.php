@@ -1,14 +1,7 @@
 <?php
-// =====================================================================
-// UÇUŞ VERİ İŞLEMLERİ MODÜLÜ (backend/helpers/ucus_islem.php)
-// Uçuş okuma, ekleme, tek kayıt bulma, güncelleme ve silme işlemlerini
-// PostgreSQL (PDO Prepared Statements) üzerinden yürütür.
-// Veritabanı kapalıysa yedek olarak backend/data/flights.json kullanılır.
-// =====================================================================
 
 require_once __DIR__ . '/db.php';
 
-// Sistemde seçilebilecek havayolu şirketleri (ekle/düzenle formlarında ortak kullanılır)
 $GECERLI_HAVAYOLLARI = [
     'Turkish Airlines',
     'Pegasus',
@@ -16,9 +9,6 @@ $GECERLI_HAVAYOLLARI = [
     'SunExpress'
 ];
 
-/**
- * Tüm uçuşları PostgreSQL veritabanından (bağlantı yoksa JSON yedeğinden) okur.
- */
 function ucuslariOku($yedekDosyaYolu) {
     $pdo = dbBaglan();
 
@@ -31,7 +21,6 @@ function ucuslariOku($yedekDosyaYolu) {
         return $sorgu->fetchAll();
     }
 
-    // Yedek (fallback): Veritabanı kapalıysa JSON dosyasından oku
     if (!file_exists($yedekDosyaYolu)) {
         return [];
     }
@@ -41,9 +30,6 @@ function ucuslariOku($yedekDosyaYolu) {
     return is_array($veriler) ? $veriler : [];
 }
 
-/**
- * Yedek JSON dosyasına yazma yardımcısı (yalnızca DB kapalıysa devreye girer).
- */
 function ucuslariJsonKaydet($dosyaYolu, $ucuslar) {
     $klasor = dirname($dosyaYolu);
     if (!is_dir($klasor)) {
@@ -54,9 +40,6 @@ function ucuslariJsonKaydet($dosyaYolu, $ucuslar) {
     return file_put_contents($dosyaYolu, $jsonMetni) !== false;
 }
 
-/**
- * Yeni bir uçuşu PostgreSQL flights tablosuna (INSERT) ekler.
- */
 function ucusEkle($yedekDosyaYolu, $yeniVeri) {
     $pdo = dbBaglan();
 
@@ -75,16 +58,12 @@ function ucusEkle($yedekDosyaYolu, $yeniVeri) {
         ]);
     }
 
-    // Yedek JSON ekleme
     $ucuslar = ucuslariOku($yedekDosyaYolu);
     $yeniVeri['id'] = uniqid('flt_');
     $ucuslar[] = $yeniVeri;
     return ucuslariJsonKaydet($yedekDosyaYolu, $ucuslar);
 }
 
-/**
- * Verilen ID değerine sahip tek bir uçuşu bulup döndürür (bulunamazsa null).
- */
 function ucusBul($yedekDosyaYolu, $hedefId) {
     $pdo = dbBaglan();
 
@@ -102,7 +81,6 @@ function ucusBul($yedekDosyaYolu, $hedefId) {
         return $kayit ?: null;
     }
 
-    // Yedek JSON arama
     $ucuslar = ucuslariOku($yedekDosyaYolu);
     foreach ($ucuslar as $ucus) {
         if ((string) ($ucus['id'] ?? '') === (string) $hedefId) {
@@ -112,9 +90,6 @@ function ucusBul($yedekDosyaYolu, $hedefId) {
     return null;
 }
 
-/**
- * Verilen ID'ye sahip uçuşun tüm bilgilerini PostgreSQL üzerinde (UPDATE) günceller.
- */
 function ucusBilgileriniGuncelle($yedekDosyaYolu, $hedefId, $yeniVeri) {
     $pdo = dbBaglan();
 
@@ -143,7 +118,6 @@ function ucusBilgileriniGuncelle($yedekDosyaYolu, $hedefId, $yeniVeri) {
         ]);
     }
 
-    // Yedek JSON güncelleme
     $ucuslar = ucuslariOku($yedekDosyaYolu);
     $bulundu = false;
     foreach ($ucuslar as &$ucus) {
@@ -163,9 +137,6 @@ function ucusBilgileriniGuncelle($yedekDosyaYolu, $hedefId, $yeniVeri) {
     return $bulundu && ucuslariJsonKaydet($yedekDosyaYolu, $ucuslar);
 }
 
-/**
- * Verilen ID'ye sahip uçuşu PostgreSQL flights tablosundan (DELETE) siler.
- */
 function ucusSil($yedekDosyaYolu, $hedefId) {
     $pdo = dbBaglan();
 
@@ -177,7 +148,6 @@ function ucusSil($yedekDosyaYolu, $hedefId) {
         return $sorgu->execute([':id' => (int) $hedefId]) && $sorgu->rowCount() > 0;
     }
 
-    // Yedek JSON silme
     $ucuslar = ucuslariOku($yedekDosyaYolu);
     $onceki = count($ucuslar);
     $ucuslar = array_filter($ucuslar, function ($ucus) use ($hedefId) {
