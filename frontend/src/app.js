@@ -1045,5 +1045,17 @@ document.addEventListener("DOMContentLoaded", () => {
         kareCiz();
     }
 
+    // Ana Sayfa veya logo linklerine tıklandığında sayfayı yumuşakça en üste kaydırır
+    function yukariKaydirmaBagla() {
+        const anaSayfaLinkleri = document.querySelectorAll('a[href="#ana-sayfa"]');
+        anaSayfaLinkleri.forEach((link) => {
+            link.addEventListener("click", (event) => {
+                event.preventDefault();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            });
+        });
+    }
+
+    yukariKaydirmaBagla();
     karYagisiBaslat();
 });

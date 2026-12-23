@@ -27,6 +27,13 @@ html {
     scroll-behavior: smooth;
 }
 
+#ucus-bilgileri,
+#hizmetler,
+#ulasim,
+#iletisim {
+    scroll-margin-top: 88px;
+}
+
 body {
     background-color: var(--renk-zemin);
     color: var(--renk-yazi);
