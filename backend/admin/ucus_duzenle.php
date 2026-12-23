@@ -11,6 +11,7 @@ if (empty($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true
 }
 
 require_once __DIR__ . '/../helpers/ucus_islemleri.php';
+require_once __DIR__ . '/../helpers/csrf_koruma.php';
 
 $VERI_DOSYASI = __DIR__ . '/../data/ucuslar_yedek.json';
 $GECERLI_DURUMLAR = ['Zamanında', 'Gecikmeli', 'İptal', 'Kapı Kapandı'];
@@ -28,6 +29,9 @@ if ($ucus === null) {
 $hata_mesaji = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!csrfDogrula($_POST['csrf_token'] ?? '')) {
+        $hata_mesaji = 'Güvenlik doğrulaması (CSRF) başarısız. Lütfen sayfayı yenileyip tekrar deneyin.';
+    } else {
     $tur = $_POST['type'] ?? 'giden';
     $ucus_no = strtoupper(trim($_POST['flightNo'] ?? ''));
     $havayolu = trim($_POST['airline'] ?? '');
@@ -74,6 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $hata_mesaji = 'Uçuş bilgileri kaydedilirken bir hata oluştu.';
         }
+    }
     }
 }
 ?>
@@ -126,6 +131,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <p class="kart-alt-yazi">Uçuş numarası, havayolu, şehir, saat, tür veya durum bilgilerini aşağıdan güncelleyebilirsiniz.</p>
 
                 <form method="POST" action="ucus_duzenle.php">
+                    <?php echo csrfAlaniOlustur(); ?>
                     <input type="hidden" name="id" value="<?php echo htmlspecialchars($hedef_id, ENT_QUOTES, 'UTF-8'); ?>">
 
                     <div class="form-izgara">

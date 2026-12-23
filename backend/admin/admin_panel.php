@@ -19,6 +19,7 @@ require_once __DIR__ . '/../helpers/ucus_islemleri.php';
 require_once __DIR__ . '/../helpers/ucus_istatistikleri.php';
 require_once __DIR__ . '/../helpers/ucus_filtreleme.php';
 require_once __DIR__ . '/../helpers/kullanici_islemleri.php';
+require_once __DIR__ . '/../helpers/csrf_koruma.php';
 
 // Uçuş durumuna göre admin tablosundaki rozet CSS sınıfını döndürür
 function durumRozetSinifi($durum) {
@@ -31,6 +32,12 @@ function durumRozetSinifi($durum) {
 $ucuslar = ucuslariOku($VERI_DOSYASI);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!csrfDogrula($_POST['csrf_token'] ?? '')) {
+        $_SESSION['hata_mesaji'] = 'Güvenlik doğrulaması (CSRF) başarısız. Lütfen tekrar deneyin.';
+        header('Location: admin_panel.php');
+        exit;
+    }
+
     $islem = $_POST['islem'] ?? '';
 
     if ($islem === 'ekle') {
@@ -228,6 +235,7 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
                 <p class="kart-alt-yazi">Eklediğiniz uçuşlar anında ana sayfadaki uçuş bilgi panosuna yansır.</p>
 
                 <form method="POST" action="admin_panel.php">
+                    <?php echo csrfAlaniOlustur(); ?>
                     <input type="hidden" name="islem" value="ekle">
 
                     <div class="form-izgara">
@@ -429,6 +437,7 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
                                                     class="satir-form"
                                                     onsubmit="return confirm('Bu uçuşu silmek istediğinize emin misiniz?');"
                                                 >
+                                                    <?php echo csrfAlaniOlustur(); ?>
                                                     <input type="hidden" name="islem" value="sil">
                                                     <input type="hidden" name="id" value="<?php echo htmlspecialchars($ucus_id, ENT_QUOTES, 'UTF-8'); ?>">
                                                     <button type="submit" class="buton buton-kirmizi buton-kucuk">
@@ -495,6 +504,7 @@ $filtrelenmis_ucuslar = ucuslariFiltrele($ucuslar, $secili_tur, $secili_durum, $
                                                 class="satir-form"
                                                 onsubmit="return confirm('Bu kullanıcı hesabını silmek istediğinize emin misiniz?');"
                                             >
+                                                <?php echo csrfAlaniOlustur(); ?>
                                                 <input type="hidden" name="islem" value="kullanici_sil">
                                                 <input type="hidden" name="user_id" value="<?php echo (int) ($kullanici['id'] ?? 0); ?>">
                                                 <button type="submit" class="buton buton-kirmizi buton-kucuk">

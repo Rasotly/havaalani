@@ -2,6 +2,8 @@
 
 session_start();
 
+require_once __DIR__ . '/../helpers/csrf_koruma.php';
+
 $ADMIN_KULLANICI_ADI = 'admin';
 $ADMIN_SIFRE = 'admin';
 
@@ -19,9 +21,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $girilen_kullanici = trim($_POST['kullanici_adi'] ?? '');
     $girilen_sifre = $_POST['sifre'] ?? '';
 
-    if ($girilen_kullanici === $ADMIN_KULLANICI_ADI && $girilen_sifre === $ADMIN_SIFRE) {
+    if (!csrfDogrula($_POST['csrf_token'] ?? '')) {
+        $hata_mesaji = 'Güvenlik doğrulaması (CSRF) başarısız. Lütfen sayfayı yenileyip tekrar deneyin.';
+    } elseif ($girilen_kullanici === $ADMIN_KULLANICI_ADI && $girilen_sifre === $ADMIN_SIFRE) {
 
         session_regenerate_id(true);
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
         $_SESSION['admin_logged_in'] = true;
         $_SESSION['admin_username'] = $ADMIN_KULLANICI_ADI;
 
@@ -64,6 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?php endif; ?>
 
                 <form method="POST" action="admin_giris.php">
+                    <?php echo csrfAlaniOlustur(); ?>
                     <div class="form-grup">
                         <label for="kullanici_adi">Kullanıcı Adı</label>
                         <input
