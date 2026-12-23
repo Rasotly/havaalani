@@ -989,4 +989,61 @@ document.addEventListener("DOMContentLoaded", () => {
     hizmetModaliBagla("yeme-icme-kart", "yeme-icme-modal");
     hizmetModaliBagla("yolcu-hizmetleri-kart", "yolcu-hizmetleri-modal");
     hizmetModaliBagla("iletisim-danisma-kart", "iletisim-danisma-modal");
+
+    // Yılbaşına özel tam ekran hafif kar yağışı animasyonunu başlatır
+    function karYagisiBaslat() {
+        const kanvas = document.getElementById("kar-kanvas");
+        if (!kanvas) return;
+
+        const ctx = kanvas.getContext("2d");
+        if (!ctx) return;
+
+        let genislik = (kanvas.width = window.innerWidth);
+        let yukseklik = (kanvas.height = window.innerHeight);
+
+        window.addEventListener("resize", () => {
+            genislik = kanvas.width = window.innerWidth;
+            yukseklik = kanvas.height = window.innerHeight;
+        });
+
+        const karTaneleri = Array.from({ length: 65 }, () => ({
+            x: Math.random() * genislik,
+            y: Math.random() * yukseklik,
+            r: 1.6 + Math.random() * 3.2,
+            hizY: 0.6 + Math.random() * 1.4,
+            salinim: Math.random() * Math.PI * 2,
+            salinimHizi: 0.01 + Math.random() * 0.02,
+            opaklik: 0.5 + Math.random() * 0.45
+        }));
+
+        function kareCiz() {
+            ctx.clearRect(0, 0, genislik, yukseklik);
+
+            karTaneleri.forEach((tane) => {
+                tane.y += tane.hizY;
+                tane.salinim += tane.salinimHizi;
+                tane.x += Math.sin(tane.salinim) * 0.65;
+
+                if (tane.y > yukseklik + 6) {
+                    tane.y = -6;
+                    tane.x = Math.random() * genislik;
+                }
+                if (tane.x > genislik + 6) tane.x = -6;
+                if (tane.x < -6) tane.x = genislik + 6;
+
+                ctx.beginPath();
+                ctx.arc(tane.x, tane.y, tane.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${tane.opaklik})`;
+                ctx.shadowColor = "rgba(38, 70, 133, 0.28)";
+                ctx.shadowBlur = 4;
+                ctx.fill();
+            });
+
+            requestAnimationFrame(kareCiz);
+        }
+
+        kareCiz();
+    }
+
+    karYagisiBaslat();
 });
